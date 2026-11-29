@@ -138,14 +138,14 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
 
   if (totalItems === 0) {
     return (
-      <div className="relative w-full h-[85vh] md:h-[100vh] min-h-[500px] bg-transparent overflow-hidden">
+      <div className="relative w-full h-[92vh] md:h-[100vh] min-h-[680px] lg:min-h-[760px] bg-transparent overflow-hidden">
         <div className="relative w-full h-full overflow-hidden bg-white/5 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-[85vh] md:h-[100vh] min-h-[500px] bg-transparent overflow-hidden gpu-render">
+    <div className="relative w-full h-[92vh] md:h-[100vh] min-h-[680px] lg:min-h-[760px] bg-transparent overflow-hidden gpu-render">
       <div
         className="relative w-full h-full overflow-hidden transition-all duration-1000 bg-transparent group cursor-grab active:cursor-grabbing select-none"
         style={{ touchAction: 'pan-y' }}
@@ -194,7 +194,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 flex items-end pb-14 px-5 lg:pb-20 lg:px-12 z-20 pointer-events-none max-w-[1800px] mx-auto">
+        <div className="absolute inset-0 flex items-end pt-24 lg:pt-28 pb-12 px-5 lg:pb-16 lg:px-12 z-20 pointer-events-none max-w-[1800px] mx-auto">
           <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-8">
             <AnimatePresence mode="wait">
               <motion.div
@@ -203,7 +203,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 12, scale: 0.95 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-auto hero-glass-surface rounded-[40px] p-9 sm:p-12 w-full max-w-2xl flex flex-col items-start gap-8 md:gap-6 lg:gap-8"
+                className="pointer-events-auto hero-glass-surface rounded-[36px] p-7 sm:p-10 w-full max-w-2xl flex flex-col items-start gap-5 lg:gap-6"
               >
                 <div className="flex items-center gap-3 liquid-glass-pill px-4 py-2 rounded-full">
                   <span
@@ -224,7 +224,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                   {useImageLogos ? (
                     logoPath ? (
                       <img
-                        className="max-h-32 lg:max-h-48 object-contain origin-left drop-shadow-2xl"
+                        className="max-h-28 lg:max-h-40 object-contain origin-left drop-shadow-2xl"
                         src={tmdb.getImage(logoPath, 'original')}
                         alt={movie?.title}
                       />
