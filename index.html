@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Distribution & SEO -->
+    <title>Flixora | Watch Free Movies & TV Shows Online</title>
+    <meta name="description" content="Experience high-fidelity streaming with Flixora. Discover the latest movies, TV shows, and live sports in stunning quality.">
+    <meta name="theme-color" content="#09090B">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://flixora.app/">
+    <meta property="og:title" content="Flixora | Watch Free Movies & TV Shows Online">
+    <meta property="og:description" content="High-density layouts, custom video playback, and a premium streaming experience.">
+    <meta property="og:image" content="https://i.ibb.co/S4LZS8my/flixora-preview.png">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Flixora | Watch Free Movies & TV Shows Online">
+    <meta property="twitter:description" content="Experience the next generation of streaming UI.">
+    <meta property="twitter:image" content="https://i.ibb.co/S4LZS8my/flixora-preview.png">
+
+    <link rel="icon" type="image/png" href="https://i.ibb.co/5xKcXqFM/Flixora.png">
+    <link rel="shortcut icon" type="image/png" href="https://i.ibb.co/5xKcXqFM/Flixora.png">
+    
+    <link rel="preconnect" href="https://image.tmdb.org">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --secondary: #06B6D4;
+            --bg: #09090B;
+            --font-main: "Inter", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            --radius-main: 12px;
+            
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
+        }
+        
+        .pt-safe { padding-top: var(--safe-top); }
+        .pb-safe { padding-bottom: var(--safe-bottom); }
+        
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: #ffffff;
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-top: var(--safe-top);
+            padding-bottom: var(--safe-bottom);
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        img {
+            -webkit-user-drag: none;
+        }
+
+        * {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        *::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .ambient-glow {
+            box-shadow: 0 0 50px -20px var(--primary);
+        }
+
+        @keyframes shimmer-diagonal {
+            0% { transform: translateX(-150%) skewX(-45deg); }
+            100% { transform: translateX(150%) skewX(-45deg); }
+        }
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob {
+            animation: blob 40s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+        .skeleton-box {
+            position: relative;
+            background: rgba(255, 255, 255, 0.03);
+            overflow: hidden;
+        }
+        .skeleton-box::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.05),
+                transparent
+            );
+            animation: shimmer-diagonal 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
