@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import dotenv from "dotenv";
 import path from "path";
 import { GoogleGenAI } from "@google/genai";
@@ -10,17 +11,70 @@ dotenv.config();
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
+  const isProd = process.env.NODE_ENV === "production";
 
-  app.use(cors());
+  const configuredOrigins = (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  const allowedOrigins = new Set<string>([
+    "https://flixora.antideploy.app",
+    ...configuredOrigins,
+    ...(isProd
+      ? []
+      : [
+          "http://localhost:3000",
+          "http://127.0.0.1:3000",
+          "http://localhost:5173",
+          "http://127.0.0.1:5173",
+        ]),
+  ]);
+
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) {
+          return callback(null, true);
+        }
+        return callback(null, false);
+      },
+      credentials: true,
+    })
+  );
   app.use(express.json({ limit: "10mb" }));
 
-  // Basic security headers
-  app.use((_req, res, next) => {
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("X-Frame-Options", "SAMEORIGIN");
-    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-    next();
-  });
+  // Security headers via helmet (including CSP & HSTS)
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'unsafe-inline'", "https:"],
+          styleSrc: ["'self'", "'unsafe-inline'", "https:"],
+          imgSrc: ["'self'", "data:", "blob:", "https:"],
+          mediaSrc: ["'self'", "data:", "blob:", "https:"],
+          connectSrc: isProd
+            ? ["'self'", "https:", "wss:"]
+            : ["'self'", "https:", "wss:", "ws:"],
+          fontSrc: ["'self'", "data:", "https:"],
+          frameSrc: ["'self'", "https:"],
+          objectSrc: ["'none'"],
+          baseUri: ["'self'"],
+          frameAncestors: ["'self'"],
+          upgradeInsecureRequests: isProd ? [] : null,
+        },
+      },
+      strictTransportSecurity: {
+        maxAge: 31536000,
+        includeSubDomains: true,
+      },
+      xFrameOptions: { action: "sameorigin" },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+      crossOriginEmbedderPolicy: false,
+    })
+  );
 
   const OPEN_SUBTITLES_KEY = process.env.OPENSUBTITLES_API_KEY;
   const OS_API_BASE = "https://api.opensubtitles.com/api/v1";
@@ -256,7 +310,6 @@ async function startServer() {
         return res.status(upstream.status).send("Upstream error");
       }
 
-      res.setHeader("Access-Control-Allow-Origin", "*");
       const contentType = upstream.headers.get("content-type") || "";
 
       // Rewrite HLS playlists so keys and segments also go through the proxy
