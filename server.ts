@@ -159,6 +159,7 @@ async function startServer() {
   };
 
   const introDbCache = new Map<string, { value: any; expiresAt: number }>();
+  const streamSseCache = new Map<string, { sources: any[]; subtitles: any[]; expiresAt: number }>();
 
   const asFiniteMs = (value: any) => {
     if (value === null || value === undefined || value === "") return null;
@@ -403,8 +404,25 @@ async function startServer() {
       }
     };
 
+    const customToken = String(req.query?.febboxToken || req.headers?.['x-febbox-token'] || '').trim();
+    const cacheKey = `${isTv ? "tv" : "movie"}:${id}:${season ?? ""}:${episode ?? ""}`;
+    if (!customToken) {
+      const cached = streamSseCache.get(cacheKey);
+      if (cached && Date.now() < cached.expiresAt && cached.sources.length > 0) {
+        sendEvent({ type: "meta", meta: { tmdb_id: Number(id) || id }, subtitles: cached.subtitles });
+        for (const src of cached.sources) {
+          sendEvent({ type: "source", source: src });
+        }
+        sendEvent({ type: "done", total: cached.sources.length });
+        if (!closed) res.end();
+        return;
+      }
+    }
+
     try {
       const sdk = await getRequestSdk(req);
+      let cachedSubtitles: any[] = [];
+      const collectedSources: any[] = [];
 
       // Send subtitles immediately if available
       sdk
@@ -414,6 +432,7 @@ async function startServer() {
             ...s,
             file: s.file ? buildProxyUrl(s.file) : s.file,
           }));
+          cachedSubtitles = formatted;
           sendEvent({ type: "meta", meta: { tmdb_id: Number(id) || id }, subtitles: formatted });
         })
         .catch(() => {
@@ -423,8 +442,36 @@ async function startServer() {
       const activeSources = sdk.getSources(true);
       let total = 0;
 
-      await Promise.allSettled(
-        activeSources.map(async (cfg: any) => {
+      // Run Cinejoy alongside Vyla scrapers so fast direct HLS streams arrive immediately.
+      const cinejoyPromise = (async () => {
+        try {
+          const type: CinejoyType = isTv ? "tv" : "movie";
+          const [cjInfo, cjStream] = await Promise.all([
+            getCinejoyInfo(type, id, season ?? undefined, episode ?? undefined),
+            resolveCinejoyStream({ type, tmdb: id, season: season ?? undefined, episode: episode ?? undefined }),
+          ]);
+          if (!closed && cjStream?.url) {
+            const finalUrl = buildProxyUrl(cjStream.url, cjStream.headers);
+            const src = {
+              source: "cinejoy",
+              label: "Cinejoy",
+              url: finalUrl,
+              server: cjStream.server || "cinejoy",
+              quality: cjStream.quality || (cjInfo?.is4k ? "4K" : "Auto"),
+              type: cjStream.type || "hls",
+            };
+            total += 1;
+            collectedSources.push(src);
+            sendEvent({ type: "source", source: src });
+          }
+        } catch {
+          // Cinejoy source failure is non-fatal
+        }
+      })();
+
+      await Promise.allSettled([
+        cinejoyPromise,
+        ...activeSources.map(async (cfg: any) => {
           if (closed) return;
           const timeoutMs = Math.min(cfg.timeout || 12000, 15000);
           try {
@@ -443,50 +490,30 @@ async function startServer() {
               if (!item || !item.url) continue;
               const useProxy = !cfg.skipProxy && !item.skipProxy;
               const finalUrl = useProxy ? buildProxyUrl(item.url, item.headers) : item.url;
+              const src = {
+                source: cfg.key,
+                label: cfg.label,
+                url: finalUrl,
+                server: item.server || cfg.key,
+                quality: item.quality || "Auto",
+                type: item.type || "hls",
+              };
               total += 1;
-              sendEvent({
-                type: "source",
-                source: {
-                  source: cfg.key,
-                  label: cfg.label,
-                  url: finalUrl,
-                  server: item.server || cfg.key,
-                  quality: item.quality || "Auto",
-                  type: item.type || "hls",
-                },
-              });
+              collectedSources.push(src);
+              sendEvent({ type: "source", source: src });
             }
           } catch {
             // Individual provider failure/timeout is expected
           }
-        })
-      );
+        }),
+      ]);
 
-      // Cinejoy / "Wing" clean-room source, run alongside Vyla scrapers.
-      // Emits nothing unless a verified playable URL can be resolved.
-      try {
-        const type: CinejoyType = isTv ? "tv" : "movie";
-        const [cjInfo, cjStream] = await Promise.all([
-          getCinejoyInfo(type, id, season ?? undefined, episode ?? undefined),
-          resolveCinejoyStream({ type, tmdb: id, season: season ?? undefined, episode: episode ?? undefined }),
-        ]);
-        if (!closed && cjStream?.url) {
-          const finalUrl = buildProxyUrl(cjStream.url, cjStream.headers);
-          total += 1;
-          sendEvent({
-            type: "source",
-            source: {
-              source: "cinejoy",
-              label: "Cinejoy",
-              url: finalUrl,
-              server: cjStream.server || "cinejoy",
-              quality: cjStream.quality || (cjInfo?.is4k ? "4K" : "Auto"),
-              type: cjStream.type || "hls",
-            },
-          });
-        }
-      } catch {
-        // Cinejoy source failure is non-fatal
+      if (!customToken && collectedSources.length > 0) {
+        streamSseCache.set(cacheKey, {
+          sources: collectedSources,
+          subtitles: cachedSubtitles,
+          expiresAt: Date.now() + 5 * 60 * 1000,
+        });
       }
 
       sendEvent({ type: "done", total });

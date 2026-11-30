@@ -1900,14 +1900,8 @@ export function CustomPlayer({
            </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
-                onClick={() => setUseEmbedFallback(true)}
-                className="px-6 py-2 player-accent-button active:scale-95 text-white rounded-xl font-medium transition-all pointer-events-auto"
-              >
-                Switch to Embed Player
-              </button>
-              <button
                 onClick={retryPlayback}
-                className="px-6 py-2 liquid-glass-pill active:scale-95 text-white rounded-xl font-medium transition-all pointer-events-auto"
+                className="px-6 py-2 player-accent-button active:scale-95 text-white rounded-xl font-medium transition-all pointer-events-auto"
               >
                 Retry
               </button>
@@ -2018,14 +2012,6 @@ export function CustomPlayer({
                 Ad-Free
               </span>
             )}
-            <button
-              onClick={() => setUseEmbedFallback(true)}
-              title="Switch to Embed Player"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full liquid-glass-pill px-3.5 py-2 text-[11px] font-semibold text-white/85 hover:text-white hover:scale-105 active:scale-95 transition-all"
-            >
-              <Monitor className="w-3.5 h-3.5" />
-              <span>Embeds</span>
-            </button>
             {downloads.length > 0 && (
               <div className="relative">
                 <button 
