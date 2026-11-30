@@ -1940,7 +1940,7 @@ export function CustomPlayer({
             className="player-skip-btn liquid-glass-pill w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all pointer-events-auto"
             aria-label={`Back ${seekSeconds} seconds`}
           >
-            <RotateCcw size={26} strokeWidth={2.2} />
+            <RotateCcw size={32} strokeWidth={1.9} />
             <span className="player-skip-label">{seekSeconds}</span>
           </button>
           
@@ -1970,7 +1970,7 @@ export function CustomPlayer({
             className="player-skip-btn liquid-glass-pill w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all pointer-events-auto"
             aria-label={`Forward ${seekSeconds} seconds`}
           >
-            <RotateCw size={26} strokeWidth={2.2} />
+            <RotateCw size={32} strokeWidth={1.9} />
             <span className="player-skip-label">{seekSeconds}</span>
           </button>
         </div>

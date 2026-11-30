@@ -318,17 +318,22 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, onSelect
 
 
   useEffect(() => {
+    let cancelled = false;
     const search = async () => {
-      if (query.trim().length < 2) {
+      const trimmed = query.trim();
+      if (trimmed.length < 2) {
         setResults([]);
         return;
       }
       setLoading(true);
       try {
         const endpoint = filter === 'all' ? '/search/multi' : `/search/${filter === 'anime' ? 'multi' : filter}`;
-        const data = await tmdb.fetch(endpoint, { query, include_adult: 'false' });
+        const data = await tmdb.fetch(endpoint, { query: trimmed, include_adult: 'false' });
+        if (cancelled) return;
         if (data && data.results) {
+          const qLower = trimmed.toLowerCase();
           let processed = data.results
+            .filter((item: any) => item.media_type !== 'person' && item.poster_path)
             .map((item: any) => {
               const isAnimeItem = item.genre_ids?.includes(16) && 
                 (item.original_language === 'ja' || item.origin_country?.includes('JP'));
@@ -344,13 +349,14 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, onSelect
                 year: (item.release_date || item.first_air_date || '').split('-')[0] || 'N/A',
                 release_date: item.release_date || item.first_air_date || '',
                 rating: Number(item.vote_average?.toFixed(1)) || 0,
+                popularity: Number(item.popularity) || 0,
+                voteCount: Number(item.vote_count) || 0,
                 type: isAnimeItem ? 'Anime' : (itemMediaType === 'tv' || item.first_air_date) ? 'TV Show' : 'Movie',
                 media_type: itemMediaType,
                 description: item.overview || '',
                 genre_ids: item.genre_ids || []
               };
-            })
-            .filter((item: any) => item.media_type !== 'person' && item.poster);
+            });
 
           if (filter === 'anime') {
             processed = processed.filter((item: any) => item.type === 'Anime');
@@ -361,22 +367,30 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, onSelect
           }
 
           processed = processed.sort((a: any, b: any) => {
-            const dateA = a.release_date ? new Date(a.release_date).getTime() : 0;
-            const dateB = b.release_date ? new Date(b.release_date).getTime() : 0;
-            return dateB - dateA;
+            const aTitle = a.title.toLowerCase();
+            const bTitle = b.title.toLowerCase();
+            const aExact = aTitle === qLower ? 2 : aTitle.startsWith(qLower) ? 1 : 0;
+            const bExact = bTitle === qLower ? 2 : bTitle.startsWith(qLower) ? 1 : 0;
+            if (bExact !== aExact) return bExact - aExact;
+            const aScore = a.popularity + Math.min(a.voteCount, 5000) * 0.02;
+            const bScore = b.popularity + Math.min(b.voteCount, 5000) * 0.02;
+            return bScore - aScore;
           });
 
           setResults(processed);
         }
       } catch (err) {
-        console.error("Search error:", err);
+        if (!cancelled) console.error("Search error:", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
-    const debounceTimer = setTimeout(search, 50);
-    return () => clearTimeout(debounceTimer);
+    const debounceTimer = setTimeout(search, 200);
+    return () => {
+      cancelled = true;
+      clearTimeout(debounceTimer);
+    };
   }, [query, filter]);
 
   const isUpcoming = (m: any) => {

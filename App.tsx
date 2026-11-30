@@ -191,22 +191,12 @@ const AppContent: React.FC = () => {
         let params: Record<string, string> = {};
 
         if (searchParams) {
-          const detectedGenreId = detectGenreId(searchParams.query);
-
           if (searchParams.genreId !== "all") {
             // Explicit genre from UI
             mainEndpoint = "/discover/movie";
             params = {
               with_genres: searchParams.genreId.toString(),
               sort_by: "popularity.desc",
-            };
-          } else if (detectedGenreId) {
-            // Smart Genre Detection (Youtube-like)
-            mainEndpoint = "/discover/movie";
-            params = {
-              with_genres: detectedGenreId,
-              sort_by: "popularity.desc",
-              include_adult: "false",
             };
           } else {
             // Standard Text Search
@@ -275,9 +265,9 @@ const AppContent: React.FC = () => {
         });
 
         const combined = [
-          ...(mainData?.results || []).map(normalize),
-          ...(secondaryData?.results || []).map(normalize),
-        ].filter((m) => m.poster && m.backdrop);
+          ...(mainData?.results || []).filter((item: any) => item.media_type !== "person").map(normalize),
+          ...(secondaryData?.results || []).filter((item: any) => item.media_type !== "person").map(normalize),
+        ].filter((m) => (searchParams ? Boolean(m.poster) : Boolean(m.poster && m.backdrop)));
 
         const now = new Date();
         now.setHours(0, 0, 0, 0);

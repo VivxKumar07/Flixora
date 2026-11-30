@@ -779,7 +779,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
               </div>
             ) : ['Movies', 'TV Shows', 'Anime'].includes(viewType) ? (
               <div className="animate-in fade-in slide-in-from-bottom-6 duration-700 min-h-[60vh] pt-0">
-                <SearchResultsGrid initialMovies={movies} params={filterParams} onSelectMovie={onSelect} />
+                <SearchResultsGrid initialMovies={[]} params={filterParams} onSelectMovie={onSelect} />
               </div>
             ) : (
               renderOrderedHomeRows()

@@ -8,6 +8,12 @@
   --primary: #8B5CF6;
 }
 
+@media (min-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+}
+
 @utility no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -204,7 +210,6 @@ html[data-seasonal-theme="Christmas"] #root::before {
 
 /* Optimized card frame: avoids expensive per-card full-surface backdrop-filter while preserving specular glass rim */
 .liquid-glass-card {
-  position: relative;
   background: linear-gradient(
     155deg,
     color-mix(in srgb, var(--fluid-theme, #8B5CF6) 14%, rgba(255, 255, 255, 0.14)) 0%,
@@ -2086,12 +2091,18 @@ html.reduce-motion .profile-avatar-option:hover {
 
 .player-skip-label {
   position: absolute;
-  bottom: 14px;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2px;
   font-size: 10px;
+  line-height: 1;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
 }
 
 .player-icon-btn {

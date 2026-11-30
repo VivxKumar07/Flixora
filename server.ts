@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { GoogleGenAI } from "@google/genai";
 import { createServer as createViteServer } from "vite";
+import { getCinejoyInfo, getCinejoyServers, resolveCinejoyStream, type CinejoyType } from "./lib/cinejoy";
 
 dotenv.config();
 
@@ -461,6 +462,33 @@ async function startServer() {
         })
       );
 
+      // Cinejoy / "Wing" clean-room source, run alongside Vyla scrapers.
+      // Emits nothing unless a verified playable URL can be resolved.
+      try {
+        const type: CinejoyType = isTv ? "tv" : "movie";
+        const [cjInfo, cjStream] = await Promise.all([
+          getCinejoyInfo(type, id, season ?? undefined, episode ?? undefined),
+          resolveCinejoyStream({ type, tmdb: id, season: season ?? undefined, episode: episode ?? undefined }),
+        ]);
+        if (!closed && cjStream?.url) {
+          const finalUrl = buildProxyUrl(cjStream.url, cjStream.headers);
+          total += 1;
+          sendEvent({
+            type: "source",
+            source: {
+              source: "cinejoy",
+              label: "Cinejoy",
+              url: finalUrl,
+              server: cjStream.server || "cinejoy",
+              quality: cjStream.quality || (cjInfo?.is4k ? "4K" : "Auto"),
+              type: cjStream.type || "hls",
+            },
+          });
+        }
+      } catch {
+        // Cinejoy source failure is non-fatal
+      }
+
       sendEvent({ type: "done", total });
       if (!closed) res.end();
     } catch (err) {
@@ -472,6 +500,104 @@ async function startServer() {
 
   app.get("/api/stream/movie", (req, res) => handleStreamSse(req, res, false));
   app.get("/api/stream/tv", (req, res) => handleStreamSse(req, res, true));
+
+  // Cinejoy / "Wing" video source (clean-room; see lib/cinejoy.ts).
+  // Exposes cinejoy's public metadata + 4K quality + server list, and surfaces
+  // any already-resolved playable URL in Flixora's normal source shape.
+  const cinejoyType = (tv: boolean): CinejoyType => (tv ? "tv" : "movie");
+
+  app.get("/api/stream/cinejoy/info/movie/:id", async (req, res) => {
+    const info = await getCinejoyInfo("movie", req.params.id);
+    if (!info) return res.status(404).json({ error: "not_found" });
+    res.json(info);
+  });
+  app.get("/api/stream/cinejoy/info/tv/:id", async (req, res) => {
+    const info = await getCinejoyInfo(
+      "tv",
+      req.params.id,
+      req.query.season ? Number(req.query.season) : undefined,
+      req.query.episode ? Number(req.query.episode) : undefined
+    );
+    if (!info) return res.status(404).json({ error: "not_found" });
+    res.json(info);
+  });
+  app.get("/api/stream/cinejoy/servers", async (_req, res) => {
+    res.json({ servers: await getCinejoyServers() });
+  });
+
+  // Progressive cinejoy source, matching Flixora's SSE stream contract.
+  const handleCinejoySse = async (req: express.Request, res: express.Response, isTv: boolean) => {
+    const id = String(req.query.id || "").trim();
+    const season = isTv ? Number(req.query.season) : undefined;
+    const episode = isTv ? Number(req.query.episode) : undefined;
+    const resolvedUrl = req.query.url ? String(req.query.url) : null;
+    const server = req.query.server ? String(req.query.server) : undefined;
+    if (!id) return res.status(400).json({ error: "missing id" });
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+    res.write(": connected\n\n");
+
+    const sendEvent = (payload: any) => res.write(`data: ${JSON.stringify(payload)}\n\n`);
+
+    try {
+      const type = cinejoyType(isTv);
+      const [info, servers] = await Promise.all([
+        getCinejoyInfo(type, id, season, episode),
+        getCinejoyServers(),
+      ]);
+
+      sendEvent({
+        type: "meta",
+        meta: {
+          tmdb_id: Number(id) || id,
+          source: "cinejoy",
+          quality_tag: info?.quality_tag ?? null,
+          quality_tag_new: info?.quality_tag_new ?? null,
+          is4k: info?.is4k ?? false,
+          servers: servers.map((s) => ({ name: s.name, is4k: s.is4k, status: s.status })),
+        },
+        subtitles: [],
+      });
+
+      let total = 0;
+      const stream = await resolveCinejoyStream({
+        type,
+        tmdb: id,
+        season,
+        episode,
+        server,
+        resolvedUrl,
+      });
+      if (stream?.url) {
+        const useProxy = !/^https?:\/\//i.test(stream.url) ? false : true;
+        const finalUrl = useProxy ? buildProxyUrl(stream.url, stream.headers) : stream.url;
+        total += 1;
+        sendEvent({
+          type: "source",
+          source: {
+            source: "cinejoy",
+            label: "Cinejoy",
+            url: finalUrl,
+            server: stream.server || server || "cinejoy",
+            quality: stream.quality || (info?.is4k ? "4K" : "Auto"),
+            type: stream.type || "hls",
+          },
+        });
+      }
+
+      sendEvent({ type: "done", total });
+      res.end();
+    } catch {
+      sendEvent({ type: "done", total: 0 });
+      res.end();
+    }
+  };
+
+  app.get("/api/stream/cinejoy/movie", (req, res) => handleCinejoySse(req, res, false));
+  app.get("/api/stream/cinejoy/tv", (req, res) => handleCinejoySse(req, res, true));
 
   app.get("/api/stream/subtitles/movie/:id", async (req, res) => {
     try {

@@ -106,7 +106,7 @@ export const AuthModal: React.FC = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="bg-[#141414] border border-white/10 rounded-2xl p-8 max-w-md w-full relative overflow-hidden"
+          className="liquid-glass-card rounded-3xl p-8 max-w-md w-full relative overflow-hidden"
         >
           {/* Decorative gradients */}
           <div 

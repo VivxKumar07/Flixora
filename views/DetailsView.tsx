@@ -433,7 +433,7 @@ const DetailsView: React.FC<DetailsViewProps> = ({ movie: initialMovie, onClose,
   const renderContent = (compact: boolean) => (
     <div className="relative">
       {/* Backdrop */}
-      <div className={`relative w-full overflow-hidden ${compact ? 'h-[190px] md:h-[230px]' : 'h-[40vh] min-h-[300px] md:h-[46vh]'}`}>
+      <div className={`relative w-full overflow-hidden ${compact ? 'h-[190px] md:h-[230px]' : 'h-[46vh] min-h-[340px] md:h-[54vh]'}`}>
         <div className="details-backdrop absolute inset-0">
           {backdropUrl && (
             <img src={backdropUrl} alt="" className="h-full w-full object-cover object-top" />
@@ -855,7 +855,7 @@ const DetailsView: React.FC<DetailsViewProps> = ({ movie: initialMovie, onClose,
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="details-shell details-page-shell fixed inset-0 z-[2500] overflow-y-auto pt-24"
+      className="details-shell details-page-shell fixed inset-0 z-[2500] overflow-y-auto"
     >
       <div ref={containerRef} className="no-scrollbar min-h-full">
         {renderContent(false)}

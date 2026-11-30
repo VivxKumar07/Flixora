@@ -61,7 +61,7 @@ export const ProfileSetupModal: React.FC = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="bg-[#141414] border border-white/10 rounded-3xl p-6 md:p-8 max-w-2xl w-full relative overflow-hidden flex flex-col max-h-[90vh]"
+          className="liquid-glass-card rounded-3xl p-6 md:p-8 max-w-2xl w-full relative overflow-hidden flex flex-col max-h-[90vh]"
         >
           <div 
             className="absolute top-0 left-0 w-full h-1" 

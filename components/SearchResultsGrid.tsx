@@ -20,7 +20,7 @@ const paramsKey = (p: Record<string, string> | null) => {
   if (!p) return '';
   return JSON.stringify(
     Object.entries(p)
-      .filter(([key]) => key !== 'type' && key !== '_refresh')
+      .filter(([key]) => key !== '_refresh')
       .sort(([a], [b]) => a.localeCompare(b))
   );
 };
@@ -58,10 +58,12 @@ const SearchResultsGrid: React.FC<SearchResultsGridProps> = ({ initialMovies, pa
   useEffect(() => {
     if (initialMovies === initialMoviesRef.current) return;
     initialMoviesRef.current = initialMovies;
-    setMovies(initialMovies);
-    setPage(2);
-    setHasMore(true);
-    lastParamsKeyRef.current = params ? paramsKey(params) : null;
+    if (initialMovies.length > 0) {
+      setMovies(initialMovies);
+      setPage(1);
+      setHasMore(true);
+      lastParamsKeyRef.current = params ? paramsKey(params) : null;
+    }
   }, [initialMovies, params]);
 
   useEffect(() => {
@@ -72,18 +74,12 @@ const SearchResultsGrid: React.FC<SearchResultsGridProps> = ({ initialMovies, pa
     const key = paramsKey(params);
     if (key === lastParamsKeyRef.current) return;
 
-    // On first mount App's list is already on screen; don't refetch it.
-    if (initialMovies.length > 0 && initialMovies === initialMoviesRef.current) {
-      lastParamsKeyRef.current = key;
-      return;
-    }
-
     lastParamsKeyRef.current = key;
     setMovies([]);
     setPage(1);
     setHasMore(true);
     loadFirstPage(params);
-  }, [params, initialMovies]);
+  }, [params]);
 
   const loadFirstPage = async (newParams: Record<string, string>) => {
     setLoading(true);
@@ -94,19 +90,22 @@ const SearchResultsGrid: React.FC<SearchResultsGridProps> = ({ initialMovies, pa
       const data = await tmdb.fetch(endpoint, fetchParams);
       
       if (data && data.results) {
-        const normalized = data.results.map((item: any) => ({
-          id: item.id,
-          tmdb_id: item.id,
-          title: item.title || item.name || 'Untitled',
-          poster: item.poster_path || '',
-          backdrop: item.backdrop_path || '',
-          rating: Number(item.vote_average?.toFixed(1)) || 0,
-          year: (item.release_date || item.first_air_date || '').split('-')[0] || 'N/A',
-          type: normalizedType(item, newParams, endpoint),
-          release_date: item.release_date || item.first_air_date || '',
-          description: item.overview || '',
-          votes: item.vote_count || 0
-        })).filter((m: Movie) => m.poster && m.backdrop);
+        const normalized = data.results
+          .filter((item: any) => item.media_type !== 'person')
+          .map((item: any) => ({
+            id: item.id,
+            tmdb_id: item.id,
+            title: item.title || item.name || 'Untitled',
+            poster: item.poster_path || '',
+            backdrop: item.backdrop_path || '',
+            rating: Number(item.vote_average?.toFixed(1)) || 0,
+            year: (item.release_date || item.first_air_date || '').split('-')[0] || 'N/A',
+            type: normalizedType(item, newParams, endpoint),
+            release_date: item.release_date || item.first_air_date || '',
+            description: item.overview || '',
+            votes: item.vote_count || 0
+          }))
+          .filter((m: Movie) => newParams.query ? Boolean(m.poster) : Boolean(m.poster && m.backdrop));
 
         const today = new Date().toISOString().split('T')[0];
         const filtered = normalized.filter((m: Movie) => {
@@ -116,7 +115,7 @@ const SearchResultsGrid: React.FC<SearchResultsGridProps> = ({ initialMovies, pa
         // Use filter to ensure uniqueness
         const unique = Array.from(new Map(filtered.map((m: any) => [m.id, m])).values());
         setMovies(unique as Movie[]);
-        setPage(2); // Next page will be 2
+        setPage(1);
         
         if (data.page >= data.total_pages || 1 >= 10) setHasMore(false);
       } else {
@@ -141,19 +140,22 @@ const SearchResultsGrid: React.FC<SearchResultsGridProps> = ({ initialMovies, pa
       const data = await tmdb.fetch(endpoint, fetchParams);
       
       if (data && data.results) {
-        const normalized = data.results.map((item: any) => ({
-          id: item.id,
-          tmdb_id: item.id,
-          title: item.title || item.name || 'Untitled',
-          poster: item.poster_path || '',
-          backdrop: item.backdrop_path || '',
-          rating: Number(item.vote_average?.toFixed(1)) || 0,
-          year: (item.release_date || item.first_air_date || '').split('-')[0] || 'N/A',
-          type: normalizedType(item, params, endpoint),
-          release_date: item.release_date || item.first_air_date || '',
-          description: item.overview || '',
-          votes: item.vote_count || 0
-        })).filter((m: Movie) => m.poster && m.backdrop);
+        const normalized = data.results
+          .filter((item: any) => item.media_type !== 'person')
+          .map((item: any) => ({
+            id: item.id,
+            tmdb_id: item.id,
+            title: item.title || item.name || 'Untitled',
+            poster: item.poster_path || '',
+            backdrop: item.backdrop_path || '',
+            rating: Number(item.vote_average?.toFixed(1)) || 0,
+            year: (item.release_date || item.first_air_date || '').split('-')[0] || 'N/A',
+            type: normalizedType(item, params, endpoint),
+            release_date: item.release_date || item.first_air_date || '',
+            description: item.overview || '',
+            votes: item.vote_count || 0
+          }))
+          .filter((m: Movie) => params.query ? Boolean(m.poster) : Boolean(m.poster && m.backdrop));
 
         const today = new Date().toISOString().split('T')[0];
         const filtered = normalized.filter((m: Movie) => {
@@ -213,7 +215,7 @@ const SearchResultsGrid: React.FC<SearchResultsGridProps> = ({ initialMovies, pa
             onClick={() => onSelectMovie(movie)}
             className="group cursor-pointer transform-gpu gpu-render optimize-v-render"
           >
-            <div className={`aspect-[2/3] rounded-2xl p-3 liquid-glass-card ${glassSheen ? 'liquid-sheen' : ''} overflow-hidden transition-all duration-500 group-hover:border-white/35`}>
+            <div className={`relative aspect-[2/3] rounded-2xl p-3 liquid-glass-card ${glassSheen ? 'liquid-sheen' : ''} overflow-hidden transition-all duration-500 group-hover:border-white/35`}>
               <div className="relative w-full h-full rounded-12 overflow-hidden bg-[#0e0e11]">
                 {movie.poster ? (
                   <img 
