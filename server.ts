@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
 import path from "path";
+import { Readable } from "stream";
 import { GoogleGenAI } from "@google/genai";
 import { createServer as createViteServer } from "vite";
 import { getCinejoyInfo, getCinejoyServers, resolveCinejoyStream, type CinejoyType } from "./lib/cinejoy";
@@ -348,28 +349,51 @@ async function startServer() {
         return res.status(200).send(rewritten);
       }
 
-      const buf = Buffer.from(await upstream.arrayBuffer());
-      const isFakeImageSegment =
+      const mightBeFakeImageTs =
         !contentType.startsWith("image/") &&
-        (parsed.pathname.toLowerCase().endsWith(".ts") || contentType.includes("mp2t")) &&
-        buf.length > 120 &&
-        (buf[0] === 0x89 || buf[0] === 0xff || buf[0] === 0x00);
+        (parsed.pathname.toLowerCase().endsWith(".ts") || contentType.includes("mp2t"));
 
-      const finalBuf = isFakeImageSegment ? buf.subarray(120) : buf;
+      if (mightBeFakeImageTs) {
+        const buf = Buffer.from(await upstream.arrayBuffer());
+        const isFakeImageSegment =
+          buf.length > 120 &&
+          (buf[0] === 0x89 || buf[0] === 0xff || buf[0] === 0x00);
 
-      res.status(upstream.status);
-      if (isFakeImageSegment) {
-        res.setHeader("Content-Type", "video/MP2T");
-      } else if (contentType) {
-        res.setHeader("Content-Type", contentType);
+        const finalBuf = isFakeImageSegment ? buf.subarray(120) : buf;
+
+        res.status(upstream.status);
+        if (isFakeImageSegment) {
+          res.setHeader("Content-Type", "video/MP2T");
+        } else if (contentType) {
+          res.setHeader("Content-Type", contentType);
+        }
+        const contentRange = upstream.headers.get("content-range");
+        if (contentRange) res.setHeader("Content-Range", contentRange);
+        const acceptRanges = upstream.headers.get("accept-ranges");
+        if (acceptRanges) res.setHeader("Accept-Ranges", acceptRanges);
+        res.setHeader("Content-Length", String(finalBuf.length));
+
+        return res.send(finalBuf);
       }
+
+      // Stream MP4/WebM/other media directly without buffering the entire file in RAM
+      res.status(upstream.status);
+      if (contentType) res.setHeader("Content-Type", contentType);
+      const contentLength = upstream.headers.get("content-length");
+      if (contentLength) res.setHeader("Content-Length", contentLength);
       const contentRange = upstream.headers.get("content-range");
       if (contentRange) res.setHeader("Content-Range", contentRange);
       const acceptRanges = upstream.headers.get("accept-ranges");
       if (acceptRanges) res.setHeader("Accept-Ranges", acceptRanges);
-      res.setHeader("Content-Length", String(finalBuf.length));
 
-      return res.send(finalBuf);
+      if (!upstream.body) {
+        return res.end();
+      }
+      const nodeStream = Readable.fromWeb(upstream.body as any);
+      res.on("close", () => {
+        nodeStream.destroy();
+      });
+      return nodeStream.pipe(res);
     } catch (err) {
       console.error("Stream proxy error:", err);
       return res.status(502).json({ error: "Stream proxy failed" });
