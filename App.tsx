@@ -13,12 +13,30 @@ import ActionFeedback from "./components/ActionFeedback";
 import CategoryDrawer from "./components/CategoryDrawer";
 import AmbientBackground from "./components/AmbientBackground";
 
-const DetailsView = lazy(() => import("./views/DetailsView"));
-const SettingsView = lazy(() => import("./views/SettingsView"));
-const MyListView = lazy(() => import("./views/MyListView"));
-const ProfilesView = lazy(() => import("./views/ProfilesView"));
-const VidlinkPlayer = lazy(() => import("./components/VidlinkPlayer"));
-const UserDashboardView = lazy(() =>
+const lazyWithRetry = <T extends React.ComponentType<any>>(
+  importer: () => Promise<{ default: T }>
+) =>
+  lazy(async () => {
+    try {
+      return await importer();
+    } catch (err) {
+      const key = "flixora-chunk-reload";
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+      sessionStorage.removeItem(key);
+      throw err;
+    }
+  });
+
+const DetailsView = lazyWithRetry(() => import("./views/DetailsView"));
+const SettingsView = lazyWithRetry(() => import("./views/SettingsView"));
+const MyListView = lazyWithRetry(() => import("./views/MyListView"));
+const ProfilesView = lazyWithRetry(() => import("./views/ProfilesView"));
+const VidlinkPlayer = lazyWithRetry(() => import("./components/VidlinkPlayer"));
+const UserDashboardView = lazyWithRetry(() =>
   import("./views/UserDashboardView").then((m) => ({ default: m.UserDashboardView }))
 );
 import { BrandProvider, useBrand } from "./components/BrandContext";
