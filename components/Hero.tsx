@@ -194,8 +194,8 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 flex items-end pt-24 lg:pt-28 pb-12 px-5 lg:pb-16 lg:px-12 z-20 pointer-events-none max-w-[1800px] mx-auto">
-          <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+        <div className="absolute inset-0 flex items-end pt-24 lg:pt-28 pb-10 px-4 md:px-8 lg:pb-14 lg:px-12 z-20 pointer-events-none max-w-[1800px] mx-auto">
+          <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`content-${movie?.id}`}
@@ -203,7 +203,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 12, scale: 0.95 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-auto hero-glass-surface rounded-[36px] p-7 sm:p-10 w-full max-w-2xl flex flex-col items-start gap-5 lg:gap-6"
+                className="pointer-events-auto hero-glass-surface rounded-[28px] p-6 sm:p-8 w-full max-w-xl flex flex-col items-start gap-4 lg:gap-5"
               >
                 <div className="flex items-center gap-3 liquid-glass-pill px-4 py-2 rounded-full">
                   <span
@@ -261,29 +261,29 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                   {movie?.description}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4 pt-4">
+                <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     onClick={() => onPlay(movie!)}
-                    className="h-14 px-10 rounded-full theme-btn-primary hover:scale-[1.05] font-bold text-base sm:text-lg tracking-wide flex items-center gap-3 transition-all active:scale-95 shadow-xl"
+                    className="h-12 px-7 rounded-full theme-btn-primary hover:scale-[1.04] font-bold text-sm sm:text-base tracking-wide flex items-center gap-2.5 transition-all active:scale-95 shadow-xl"
                   >
-                    <Play size={20} className="fill-current" />
+                    <Play size={18} className="fill-current" />
                     Play Now
                   </button>
 
                   <div className="relative" ref={addToListRef}>
                     <button
                       onClick={() => setIsAddToListOpen(!isAddToListOpen)}
-                      className="h-14 px-5 rounded-full liquid-glass-pill text-white text-sm font-semibold flex items-center gap-3 hover:scale-[1.03] transition-all"
+                      className="h-12 px-5 rounded-full liquid-glass-pill text-white text-sm font-semibold flex items-center gap-2.5 hover:scale-[1.03] transition-all"
                       aria-label="Add to list"
                     >
                       {isInWatchlist(movie?.id || 0) ? (
                         <>
-                          <Check size={20} style={{ color: 'var(--fluid-theme, #8B5CF6)' }} />
+                          <Check size={18} style={{ color: 'var(--fluid-theme, #8B5CF6)' }} />
                           <span>Saved</span>
                         </>
                       ) : (
                         <>
-                          <Plus size={20} />
+                          <Plus size={18} />
                           <span>Watchlist</span>
                         </>
                       )}
@@ -298,17 +298,17 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
 
                   <button
                     onClick={() => onSelect(movie!)}
-                    className="h-14 w-14 rounded-full liquid-glass-pill text-white/90 hover:text-white flex items-center justify-center hover:scale-110 transition-all"
+                    className="h-12 w-12 rounded-full liquid-glass-pill text-white/90 hover:text-white flex items-center justify-center hover:scale-105 transition-all"
                     aria-label="More Info"
                     title="Details"
                   >
-                    <Info size={22} />
+                    <Info size={20} />
                   </button>
                 </div>
               </motion.div>
             </AnimatePresence>
 
-            <div className="hidden lg:flex items-center gap-4 pointer-events-auto liquid-glass-pill rounded-full px-6 py-4 animate-gentle-float">
+            <div className="hidden lg:flex items-center gap-3 pointer-events-auto liquid-glass-pill rounded-full h-12 px-5 animate-gentle-float">
               <button
                 onClick={() => paginate(-1)}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover-text-white hover:bg-white/15 transition-colors"
