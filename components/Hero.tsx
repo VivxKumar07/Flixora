@@ -194,7 +194,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 flex items-end pt-24 lg:pt-28 pb-10 px-4 md:px-8 lg:pb-14 lg:px-12 z-20 pointer-events-none max-w-[1800px] mx-auto">
+        <div className="absolute inset-0 flex items-end pt-24 lg:pt-28 pb-12 px-5 md:px-10 lg:pb-14 lg:px-14 z-20 pointer-events-none max-w-[1800px] mx-auto">
           <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
             <AnimatePresence mode="wait">
               <motion.div

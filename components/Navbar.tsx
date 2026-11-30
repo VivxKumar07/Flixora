@@ -90,11 +90,11 @@ const BrandLogo: React.FC<{
           </svg>
         </div>
       )}
-      <div className="h-12 px-3.5 md:px-4 rounded-full liquid-glass-pill flex items-center transition-transform duration-300 group-hover:scale-[1.04] flex-shrink-0">
+      <div className="h-14 px-4 md:px-5 rounded-full liquid-glass-pill flex items-center transition-transform duration-300 group-hover:scale-[1.04] flex-shrink-0">
         <img
           src="https://i.ibb.co/8DFCYwTJ/Flixora.png"
           alt="Flixora"
-          className="h-6 md:h-7 object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]"
+          className="h-7 md:h-8 object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)]"
         />
       </div>
     </Component>
@@ -119,7 +119,7 @@ const NavItem = React.forwardRef<
       to={to}
       onClick={onClick}
       className={`relative z-10 flex items-center justify-center rounded-full font-semibold tracking-wide transition-colors duration-200 whitespace-nowrap ${
-        compact ? "gap-1.5 h-9 px-3.5 text-sm xl:gap-2 xl:px-4" : "gap-2 h-10 px-4 text-sm xl:px-5"
+        compact ? "gap-2 h-11 px-4 text-[15px] xl:px-5" : "gap-2 h-11 px-5 text-[15px]"
       } ${
         active ? "text-white" : "text-white/65 hover:text-white"
       }`}
@@ -339,11 +339,11 @@ export default function Navbar({
         className="fixed top-0 left-0 right-0 z-[3000] pointer-events-none"
       >
         <div
-          className={`relative max-w-[1800px] mx-auto px-4 md:px-6 lg:px-8 h-14 flex items-center transition-all duration-500 ${
+          className={`relative max-w-[1800px] mx-auto px-5 md:px-8 lg:px-10 h-16 flex items-center transition-all duration-500 ${
             isSolid ? "scale-[0.98]" : "scale-100"
           } ${isTV ? "scale-105" : ""}`}
         >
-          <div className="absolute left-4 md:left-6 lg:left-8 top-1/2 -translate-y-1/2 pointer-events-auto">
+          <div className="absolute left-5 md:left-8 lg:left-10 top-1/2 -translate-y-1/2 pointer-events-auto">
             <BrandLogo
               config={config}
               isBackView={
@@ -362,7 +362,7 @@ export default function Navbar({
             initial={{ y: -12, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="hidden md:flex items-center gap-1 h-12 liquid-glass-pill rounded-full px-1.5"
+            className="hidden md:flex items-center gap-1 h-14 liquid-glass-pill rounded-full px-1.5"
           >
             <NavItem
               compact
@@ -415,16 +415,16 @@ export default function Navbar({
           </motion.div>
           </div>
 
-          <div className="absolute right-4 md:right-6 lg:right-8 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-1.5 pointer-events-auto h-12 liquid-glass-pill rounded-full px-1.5">
+          <div className="absolute right-5 md:right-8 lg:right-10 top-1/2 -translate-y-1/2 hidden md:flex items-center gap-1.5 pointer-events-auto h-14 liquid-glass-pill rounded-full px-1.5">
             <button
               onClick={() => openSearch(false)}
-              className="h-9 px-3 xl:px-3.5 flex items-center gap-2 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-white/85 hover:text-white transition-all text-sm font-medium"
+              className="h-11 px-3.5 xl:px-4 flex items-center gap-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.14] text-white/85 hover:text-white transition-all text-[15px] font-medium"
               aria-label="Search"
               title="Search (Ctrl+K)"
             >
-              <Search size={16} />
+              <Search size={18} />
               <span className="hidden xl:inline text-white/65">Search…</span>
-              <kbd className="hidden xl:inline-block text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-white/75">
+              <kbd className="hidden xl:inline-block text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-white/75">
                 ⌘K
               </kbd>
             </button>
@@ -432,7 +432,7 @@ export default function Navbar({
             <Link
               to="/settings"
               onClick={() => onNavigate("Settings")}
-              className={`w-9 h-9 flex items-center justify-center rounded-full transition-all ${
+              className={`w-11 h-11 flex items-center justify-center rounded-full transition-all ${
                 currentView === "Settings"
                   ? "theme-btn-primary shadow-lg"
                   : "text-white/75 hover:text-white hover:bg-white/10"
@@ -440,29 +440,29 @@ export default function Navbar({
               aria-label="Settings"
               title="Settings"
             >
-              <Settings size={17} />
+              <Settings size={19} />
             </Link>
 
             {user ? (
               <button
                 onClick={() => setProfileModalOpen(true)}
-                className="w-9 h-9 rounded-full overflow-hidden border border-white/25 hover:border-white/60 transition-all flex items-center justify-center bg-white/10"
+                className="w-11 h-11 rounded-full overflow-hidden border border-white/25 hover:border-white/60 transition-all flex items-center justify-center bg-white/10"
                 title="Profile"
               >
                 {user.photoURL ? (
                   <img src={user.photoURL} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
-                  <User size={17} className="text-white/85" />
+                  <User size={19} className="text-white/85" />
                 )}
               </button>
             ) : (
               <button
                 onClick={() => setAuthModalOpen(true)}
-                className="h-9 px-3 lg:px-3.5 flex items-center gap-2 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#09090B] text-sm font-semibold transition-all"
+                className="h-11 px-3.5 lg:px-4 flex items-center gap-2 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#09090B] text-[15px] font-semibold transition-all"
                 title="Sign In"
                 aria-label="Sign In"
               >
-                <User size={15} />
+                <User size={17} />
                 <span className="hidden lg:inline">Sign In</span>
               </button>
             )}
