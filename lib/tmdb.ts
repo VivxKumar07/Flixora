@@ -1,5 +1,5 @@
 
-const PROXY_BASE = (import.meta as any).env?.VITE_TMDB_PROXY_URL || "/api/tmdb";
+const PROXY_BASE = "/api/tmdb";
 const IMAGE_BASE = "https://image.tmdb.org/t/p";
 
 // Simple in-memory cache for the current session

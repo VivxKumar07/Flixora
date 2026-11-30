@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 
-export const STREAM_API_BASE = (
-  import.meta.env?.VITE_STREAM_API_URL || '/api/stream'
-).replace(/\/+$/, '');
+export const STREAM_API_BASE = '/api/stream';
 
 export function withFebboxToken(url) {
   let token = '';
