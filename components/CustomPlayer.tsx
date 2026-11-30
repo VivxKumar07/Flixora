@@ -500,9 +500,6 @@ export function CustomPlayer({
           tmdb_id: String(tmdbId),
           type: season !== undefined && episode !== undefined ? 'tv' : 'movie',
         });
-        if (duration && Number.isFinite(duration) && duration > 0) {
-          params.set('duration_ms', String(Math.round(duration * 1000)));
-        }
         if (season !== undefined && episode !== undefined) {
           params.set('season', String(season));
           params.set('episode', String(episode));
@@ -524,7 +521,7 @@ export function CustomPlayer({
       isMounted = false;
       controller.abort();
     };
-  }, [tmdbId, season, episode, duration]);
+  }, [tmdbId, season, episode]);
 
   const normalizedSkipSegments = React.useMemo(() => {
     const result: NormalizedSkipSegment[] = [];
@@ -1934,28 +1931,28 @@ export function CustomPlayer({
          {/* Removed Dynamic Pause Ambient Blurred Backdrop */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80 z-0 text-white"></div>
          {/* Center Controls — Liquid Glass */}
-        <div className="absolute inset-0 flex items-center justify-center gap-6 md:gap-10 z-10 pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center gap-5 md:gap-8 z-10 pointer-events-none">
           <button
             onClick={() => skip(-seekSeconds)}
-            className="player-skip-btn liquid-glass-pill w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all pointer-events-auto"
+            className="player-skip-btn liquid-glass-pill w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all pointer-events-auto"
             aria-label={`Back ${seekSeconds} seconds`}
           >
-            <RotateCcw size={32} strokeWidth={1.9} />
+            <RotateCcw size={26} strokeWidth={1.9} />
             <span className="player-skip-label">{seekSeconds}</span>
           </button>
           
           {isBuffering ? (
-            <div className="w-20 h-20 md:w-24 md:h-24" />
+            <div className="w-16 h-16 md:w-20 md:h-20" />
           ) : (
             <button
               onClick={togglePlay}
-              className="liquid-glass-pill w-20 h-20 md:w-24 md:h-24 rounded-full flex items-center justify-center text-white shadow-2xl hover:scale-105 active:scale-95 transition-all pointer-events-auto"
+              className="liquid-glass-pill w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center text-white shadow-2xl hover:scale-105 active:scale-95 transition-all pointer-events-auto"
               style={{
                 boxShadow: '0 18px 48px -12px color-mix(in srgb, var(--fluid-theme, #8B5CF6) 45%, rgba(0, 0, 0, 0.85))',
               }}
               aria-label={isPlaying ? 'Pause' : 'Play'}
             >
-              <div className="w-8 h-8 md:w-10 md:h-10 fill-current">
+              <div className="w-6 h-6 md:w-8 md:h-8 fill-current">
                 {isPlaying ? (
                   <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 320 512"><path fill="currentColor" d="M48 64C21.5 64 0 85.5 0 112V400c0 26.5 21.5 48 48 48H80c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H48zm192 0c-26.5 0-48 21.5-48 48V400c0 26.5 21.5 48 48 48h32c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H240z"/></svg>
                 ) : (
@@ -1967,10 +1964,10 @@ export function CustomPlayer({
 
           <button
             onClick={() => skip(seekSeconds)}
-            className="player-skip-btn liquid-glass-pill w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all pointer-events-auto"
+            className="player-skip-btn liquid-glass-pill w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all pointer-events-auto"
             aria-label={`Forward ${seekSeconds} seconds`}
           >
-            <RotateCw size={32} strokeWidth={1.9} />
+            <RotateCw size={26} strokeWidth={1.9} />
             <span className="player-skip-label">{seekSeconds}</span>
           </button>
         </div>
@@ -2185,9 +2182,9 @@ export function CustomPlayer({
             )}
           </AnimatePresence>
 
-          <div className="liquid-glass-card rounded-[26px] px-4 py-3.5 sm:px-6 sm:py-4 backdrop-blur-2xl pointer-events-auto">
+          <div className="liquid-glass-card rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 backdrop-blur-2xl pointer-events-auto">
           <div 
-            className="w-full flex items-center mb-3.5 group/progress cursor-pointer relative pointer-events-auto"
+            className="w-full flex items-center mb-2.5 group/progress cursor-pointer relative pointer-events-auto"
             onMouseMove={handleProgressMouseMove}
             onMouseLeave={handleProgressMouseLeave}
           >
@@ -3533,7 +3530,7 @@ export function CustomPlayer({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 15, scale: 0.95 }}
                 transition={{ duration: 0.25, ease: "easeOut" }}
-                className="absolute bottom-[110px] sm:bottom-[110px] md:bottom-[120px] left-4 md:left-[32px] z-[250] pointer-events-auto"
+                className="absolute bottom-[96px] sm:bottom-[104px] md:bottom-[112px] left-4 md:left-[28px] z-[250] pointer-events-auto"
               >
                 <button
                   id="skipBtn"
@@ -3546,7 +3543,7 @@ export function CustomPlayer({
                     setCurrentTime(target);
                     autoSkippedSegmentsRef.current.add(activeSegment.id);
                   }}
-                  className="flex items-center gap-2 theme-btn-primary hover:scale-105 active:scale-95 px-7 py-3.5 rounded-full font-bold text-sm shadow-2xl transition-all border border-white/20 pointer-events-auto"
+                  className="flex items-center gap-2 theme-btn-primary hover:scale-105 active:scale-95 px-5 py-2.5 rounded-full font-bold text-xs md:text-sm shadow-2xl transition-all border border-white/25 pointer-events-auto"
                   style={{
                     boxShadow: "0 10px 30px rgba(0,0,0,0.5)"
                   }}

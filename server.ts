@@ -171,9 +171,9 @@ async function startServer() {
     let start = asFiniteMs(value.start_ms ?? value.startMs ?? value.start ?? value.startTime);
     const end = asFiniteMs(value.end_ms ?? value.endMs ?? value.end ?? value.endTime);
     if (start === null && end === null) return null;
-    if (end === null) return null;
     if (start === null) start = 0;
-    if (start < 0 || end < 0 || end <= start) return null;
+    if (start < 0) return null;
+    if (end !== null && (end < 0 || end <= start)) return null;
     return { start_ms: start, end_ms: end };
   };
 
