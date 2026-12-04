@@ -133,16 +133,22 @@
 <body>
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
-    <script data-cfasync="false" src="https://bancadeltempoidea.org/14/0fc320b77e4bdffbf6144c3108d3f0b1"></script>
     <script>
       (function () {
         var isNetlify = window.location.hostname.indexOf('netlify.app') !== -1;
-        var s = document.createElement('script');
-        s.setAttribute('data-cfasync', 'false');
-        s.src = isNetlify
+        var sb = document.createElement('script');
+        sb.setAttribute('data-cfasync', 'false');
+        sb.src = isNetlify
+          ? 'https://bancadeltempoidea.org/14/28b3174b13115af500fcb5612e23e0e8'
+          : 'https://bancadeltempoidea.org/14/0fc320b77e4bdffbf6144c3108d3f0b1';
+        document.body.appendChild(sb);
+
+        var pop = document.createElement('script');
+        pop.setAttribute('data-cfasync', 'false');
+        pop.src = isNetlify
           ? 'https://aarems.org/1/246b2350261443ad726dea03ab03e7b5'
           : 'https://aarems.org/1/0c51283ee36010225a718f698bb23d18';
-        document.body.appendChild(s);
+        document.body.appendChild(pop);
       })();
     </script>
     <script>
