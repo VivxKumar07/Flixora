@@ -146,6 +146,36 @@
             }
           }).observe(titleEl, { childList: true, characterData: true, subtree: true });
         }
+
+        // Push top-anchored Adsterra Social Bar widgets below the floating navbar
+        var pushBelowNavbar = function (el) {
+          if (!el || el.nodeType !== 1 || el.id === 'root') return;
+          var tag = el.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') return;
+          var cs = window.getComputedStyle(el);
+          if (cs.position === 'fixed') {
+            var rect = el.getBoundingClientRect();
+            if (rect.top >= 0 && rect.top < 84 && rect.height > 20 && rect.height < 260) {
+              el.style.setProperty('top', '88px', 'important');
+            }
+          }
+        };
+
+        new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            var added = mutations[i].addedNodes;
+            for (var j = 0; j < added.length; j++) {
+              var node = added[j];
+              pushBelowNavbar(node);
+              if (node && node.nodeType === 1 && node.id !== 'root') {
+                (function (target) {
+                  setTimeout(function () { pushBelowNavbar(target); }, 150);
+                  setTimeout(function () { pushBelowNavbar(target); }, 600);
+                })(node);
+              }
+            }
+          }
+        }).observe(document.body, { childList: true });
       })();
     </script>
 </body>
