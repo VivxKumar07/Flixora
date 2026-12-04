@@ -11,13 +11,34 @@ const resolveIsChristmas = (theme: string): boolean => {
 
 const BULB_COLORS = ['#ef4444', '#22c55e', '#f59e0b', '#38bdf8', '#ec4899'];
 
+interface SurfaceRect {
+  el: Element;
+  left: number;
+  right: number;
+  top: number;
+}
+
+interface SettledFlake {
+  el: Element;
+  offsetX: number;
+  offsetY: number;
+  r: number;
+  alpha: number;
+  life: number;
+  maxLife: number;
+}
+
 export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = false }) => {
   const { seasonalTheme, reducedMotion } = useBrand();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isChristmas = resolveIsChristmas(seasonalTheme) && !hidden;
 
   useEffect(() => {
-    if (!isChristmas || reducedMotion) return;
+    if (!isChristmas || reducedMotion) {
+      document.documentElement.style.removeProperty('--snow-depth');
+      return;
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -28,23 +49,56 @@ export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = fals
     let height = (canvas.height = window.innerHeight);
 
     const isMobile = width < 768;
-    const count = isMobile ? 32 : 58;
+    const count = isMobile ? 40 : 72;
 
     const flakes = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       r: Math.random() * 2.2 + 0.9,
-      speedY: Math.random() * 0.65 + 0.35,
+      speedY: Math.random() * 0.7 + 0.4,
       speedX: (Math.random() - 0.5) * 0.35,
-      opacity: Math.random() * 0.45 + 0.25,
+      opacity: Math.random() * 0.5 + 0.3,
       phase: Math.random() * Math.PI * 2,
     }));
+
+    const settled: SettledFlake[] = [];
+    let surfaces: SurfaceRect[] = [];
+    let snowDepth = 0;
+    let frameCount = 0;
+
+    const refreshSurfaces = () => {
+      const nodes = document.querySelectorAll('.liquid-glass-card, .liquid-glass-pill, .liquid-glass');
+      const next: SurfaceRect[] = [];
+      for (let i = 0; i < nodes.length && next.length < 48; i++) {
+        const el = nodes[i];
+        const rect = el.getBoundingClientRect();
+        if (
+          rect.width > 40 &&
+          rect.height > 20 &&
+          rect.top > 12 &&
+          rect.top < height - 10 &&
+          rect.right > 0 &&
+          rect.left < width
+        ) {
+          next.push({ el, left: rect.left, right: rect.right, top: rect.top });
+        }
+      }
+      surfaces = next;
+    };
+
+    refreshSurfaces();
 
     const handleResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      refreshSurfaces();
     };
+    const handleScroll = () => {
+      refreshSurfaces();
+    };
+
     window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     const draw = () => {
       if (document.hidden) {
@@ -52,11 +106,50 @@ export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = fals
         return;
       }
 
+      frameCount++;
+      if (frameCount % 30 === 0) {
+        refreshSurfaces();
+        if (snowDepth < 1) {
+          snowDepth = Math.min(1, snowDepth + 0.025);
+          document.documentElement.style.setProperty('--snow-depth', snowDepth.toFixed(3));
+        }
+      }
+
       ctx.clearRect(0, 0, width, height);
+
+      // Update & draw falling snowflakes
       for (const f of flakes) {
         f.phase += 0.015;
         f.y += f.speedY;
         f.x += f.speedX + Math.sin(f.phase) * 0.25;
+
+        // Check if flake lands on a real card/pill top edge
+        if (settled.length < 180) {
+          for (let s = 0; s < surfaces.length; s++) {
+            const surf = surfaces[s];
+            if (
+              f.y >= surf.top - 1.5 &&
+              f.y <= surf.top + 3.5 &&
+              f.x >= surf.left + 8 &&
+              f.x <= surf.right - 8 &&
+              Math.random() < 0.45
+            ) {
+              settled.push({
+                el: surf.el,
+                offsetX: f.x - surf.left,
+                offsetY: Math.random() * 2 - 1,
+                r: Math.min(2.6, f.r + 0.4),
+                alpha: Math.min(0.95, f.opacity + 0.3),
+                life: 0,
+                maxLife: 240 + Math.random() * 180,
+              });
+              // Respawn falling flake at top
+              f.y = -6;
+              f.x = Math.random() * width;
+              break;
+            }
+          }
+        }
 
         if (f.y > height + 6) {
           f.y = -6;
@@ -70,6 +163,35 @@ export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = fals
         ctx.fillStyle = `rgba(240, 249, 255, ${f.opacity})`;
         ctx.fill();
       }
+
+      // Draw & age settled snow sitting on card/pill surfaces
+      for (let i = settled.length - 1; i >= 0; i--) {
+        const sf = settled[i];
+        sf.life++;
+        if (sf.life >= sf.maxLife) {
+          settled.splice(i, 1);
+          continue;
+        }
+
+        const rect = sf.el.getBoundingClientRect();
+        if (rect.width === 0 || rect.top > height || rect.bottom < 0) {
+          settled.splice(i, 1);
+          continue;
+        }
+
+        const fade = sf.life > sf.maxLife * 0.75
+          ? 1 - (sf.life - sf.maxLife * 0.75) / (sf.maxLife * 0.25)
+          : 1;
+
+        const sx = rect.left + sf.offsetX;
+        const sy = rect.top + sf.offsetY;
+
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, sf.r * 1.4, sf.r * 0.85, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(248, 252, 255, ${sf.alpha * fade})`;
+        ctx.fill();
+      }
+
       animationId = requestAnimationFrame(draw);
     };
 
@@ -78,6 +200,8 @@ export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = fals
     return () => {
       cancelAnimationFrame(animationId);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScroll);
+      document.documentElement.style.removeProperty('--snow-depth');
     };
   }, [isChristmas, reducedMotion]);
 
@@ -97,7 +221,6 @@ export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = fals
     const swagIdx = Math.floor(i / 2);
     const t = i % 2 === 0 ? 0.3 : 0.7;
     const x = swagIdx * swagWidth + swagWidth * t;
-    // Quadratic bezier Y at t=0.3 or 0.7 from (0,2) -> (60,24) -> (120,2)
     const y = 2 * (1 - t) * (1 - t) * 2 + 2 * (1 - t) * t * 24 + t * t * 2;
     return { x, y, color: BULB_COLORS[i % BULB_COLORS.length], delay: (i % 5) * 0.45 };
   });
