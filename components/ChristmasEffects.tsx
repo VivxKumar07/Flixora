@@ -9,7 +9,7 @@ const resolveIsChristmas = (theme: string): boolean => {
   return m === 11 || (m === 0 && now.getDate() <= 7);
 };
 
-const BULB_COLORS = ['#ef4444', '#22c55e', '#f59e0b', '#38bdf8'];
+const BULB_COLORS = ['#ef4444', '#22c55e', '#f59e0b', '#38bdf8', '#ec4899'];
 
 export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = false }) => {
   const { seasonalTheme, reducedMotion } = useBrand();
@@ -83,7 +83,24 @@ export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = fals
 
   if (!isChristmas) return null;
 
-  const bulbCount = 24;
+  // Build scalloped wire + hanging bulbs across a 1200px viewBox
+  const swags = 10;
+  const swagWidth = 1200 / swags;
+  const wirePath = Array.from({ length: swags }, (_, i) => {
+    const x0 = i * swagWidth;
+    const xMid = x0 + swagWidth / 2;
+    const x1 = x0 + swagWidth;
+    return `${i === 0 ? `M ${x0} 2` : ''} Q ${xMid} 24 ${x1} 2`;
+  }).join(' ');
+
+  const bulbs = Array.from({ length: swags * 2 }, (_, i) => {
+    const swagIdx = Math.floor(i / 2);
+    const t = i % 2 === 0 ? 0.3 : 0.7;
+    const x = swagIdx * swagWidth + swagWidth * t;
+    // Quadratic bezier Y at t=0.3 or 0.7 from (0,2) -> (60,24) -> (120,2)
+    const y = 2 * (1 - t) * (1 - t) * 2 + 2 * (1 - t) * t * 24 + t * t * 2;
+    return { x, y, color: BULB_COLORS[i % BULB_COLORS.length], delay: (i % 5) * 0.45 };
+  });
 
   return (
     <>
@@ -95,25 +112,55 @@ export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = fals
         />
       )}
 
-      {/* Subtle festive string lights along top edge */}
+      {/* Hanging Christmas string lights garland */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-4 pointer-events-none z-[55] flex items-start justify-between px-2 overflow-hidden opacity-80"
+        className="fixed top-0 left-0 right-0 h-10 pointer-events-none z-[55] overflow-hidden"
       >
-        {Array.from({ length: bulbCount }, (_, i) => {
-          const color = BULB_COLORS[i % BULB_COLORS.length];
-          return (
-            <span
-              key={i}
-              className="christmas-bulb"
-              style={{
-                backgroundColor: color,
-                boxShadow: `0 0 8px 1px ${color}`,
-                animationDelay: `${(i % 4) * 0.55}s`,
-              }}
-            />
-          );
-        })}
+        <svg
+          viewBox="0 0 1200 42"
+          preserveAspectRatio="none"
+          className="w-full h-10 overflow-visible"
+        >
+          <path
+            d={wirePath}
+            fill="none"
+            stroke="rgba(34, 60, 44, 0.9)"
+            strokeWidth="2.2"
+          />
+          {bulbs.map((b, idx) => (
+            <g key={idx}>
+              <line
+                x1={b.x}
+                y1={b.y}
+                x2={b.x}
+                y2={b.y + 4}
+                stroke="rgba(34, 60, 44, 0.95)"
+                strokeWidth="1.6"
+              />
+              <rect
+                x={b.x - 2.2}
+                y={b.y + 3.5}
+                width="4.4"
+                height="3.2"
+                rx="1"
+                fill="#1f2937"
+              />
+              <ellipse
+                cx={b.x}
+                cy={b.y + 11}
+                rx="4.2"
+                ry="6"
+                fill={b.color}
+                className="christmas-bulb-svg"
+                style={{
+                  filter: `drop-shadow(0 0 6px ${b.color})`,
+                  animationDelay: `${b.delay}s`,
+                }}
+              />
+            </g>
+          ))}
+        </svg>
       </div>
     </>
   );

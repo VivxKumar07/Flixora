@@ -147,8 +147,8 @@
           }).observe(titleEl, { childList: true, characterData: true, subtree: true });
         }
 
-        // Push top-anchored Adsterra Social Bar widgets below the floating navbar
-        var pushBelowNavbar = function (el) {
+        // Push top-anchored Adsterra Social Bar widgets (including nested/shadow DOM) below the floating navbar
+        var adjustIfFixedTop = function (el) {
           if (!el || el.nodeType !== 1 || el.id === 'root') return;
           var tag = el.tagName;
           if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') return;
@@ -161,21 +161,29 @@
           }
         };
 
-        new MutationObserver(function (mutations) {
-          for (var i = 0; i < mutations.length; i++) {
-            var added = mutations[i].addedNodes;
-            for (var j = 0; j < added.length; j++) {
-              var node = added[j];
-              pushBelowNavbar(node);
-              if (node && node.nodeType === 1 && node.id !== 'root') {
-                (function (target) {
-                  setTimeout(function () { pushBelowNavbar(target); }, 150);
-                  setTimeout(function () { pushBelowNavbar(target); }, 600);
-                })(node);
+        var scanAdWidgets = function () {
+          var children = document.body.children;
+          for (var i = 0; i < children.length; i++) {
+            var rootChild = children[i];
+            if (!rootChild || rootChild.id === 'root') continue;
+            var tag = rootChild.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') continue;
+            adjustIfFixedTop(rootChild);
+            var descendants = rootChild.querySelectorAll('*');
+            for (var d = 0; d < descendants.length; d++) {
+              adjustIfFixedTop(descendants[d]);
+            }
+            if (rootChild.shadowRoot) {
+              var shadowEls = rootChild.shadowRoot.querySelectorAll('*');
+              for (var s = 0; s < shadowEls.length; s++) {
+                adjustIfFixedTop(shadowEls[s]);
               }
             }
           }
-        }).observe(document.body, { childList: true });
+        };
+
+        new MutationObserver(scanAdWidgets).observe(document.body, { childList: true, subtree: true });
+        setInterval(scanAdWidgets, 500);
       })();
     </script>
 </body>

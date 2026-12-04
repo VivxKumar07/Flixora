@@ -199,11 +199,9 @@ html[data-seasonal-theme="Christmas"] .liquid-glass-pill {
   }
 }
 
-.christmas-bulb {
-  width: 6px;
-  height: 9px;
-  border-radius: 0 0 9999px 9999px;
-  margin-top: 1px;
+.christmas-bulb-svg {
+  transform-box: fill-box;
+  transform-origin: center top;
   animation: christmas-twinkle 2.4s ease-in-out infinite;
 }
 
