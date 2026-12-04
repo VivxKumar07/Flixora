@@ -14,7 +14,7 @@ import { useDevice } from '../hooks/useDevice';
 import { AddToListMenu } from '../components/AddToListMenu';
 import FlixoraSignature from '../components/FlixoraSignature';
 import AdsterraNativeBanner from '../components/AdsterraNativeBanner';
-import AdsterraBanner160x300 from '../components/AdsterraBanner160x300';
+import AdsterraBanner, { AdsterraResponsiveLeaderboard, SMARTLINK_DIRECTYP, SMARTLINK_ASIAFILM } from '../components/AdsterraBanner';
 
 const motion = m as any;
 
@@ -614,8 +614,34 @@ const DetailsView: React.FC<DetailsViewProps> = ({ movie: initialMovie, onClose,
             )}
           </div>
 
-          <AdsterraNativeBanner className="mt-10 !px-0" />
-          <AdsterraBanner160x300 />
+          <AdsterraResponsiveLeaderboard />
+          <AdsterraNativeBanner className="mt-6 !px-0" />
+          <div className="my-6 flex flex-wrap items-center justify-center gap-6">
+            <AdsterraBanner adKey="684829c703fb8b39d521e58c92e96c45" width={300} height={250} />
+            <AdsterraBanner adKey="f6f3d1496a245c84130905c8583f5d2c" width={160} height={300} />
+            <AdsterraBanner adKey="b2fa6a816ec24d7ef7c5cbd5d5ebb3eb" width={160} height={600} className="hidden lg:flex" />
+          </div>
+          <div className="hidden sm:flex justify-center my-4">
+            <AdsterraBanner adKey="7d8a0b9a5436872e3e10f0d2869118b3" width={468} height={60} />
+          </div>
+          <div className="flex flex-wrap justify-center gap-3 my-4">
+            <a
+              href={SMARTLINK_DIRECTYP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-white transition"
+            >
+              Fast Mirror Server
+            </a>
+            <a
+              href={SMARTLINK_ASIAFILM}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-white transition"
+            >
+              HD Backup Stream
+            </a>
+          </div>
 
           {/* Episodes */}
           {isSeries && (
