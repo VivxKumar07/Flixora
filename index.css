@@ -211,6 +211,32 @@ html[data-seasonal-theme="Christmas"] .liquid-glass-card {
   animation: christmas-twinkle 2.4s ease-in-out infinite;
 }
 
+/* Keep mobile fast and lightweight: disable heavy blur/aurora/seasonal effects on small screens */
+@media (max-width: 767px) {
+  .liquid-glass,
+  .liquid-glass-pill,
+  .liquid-glass-card,
+  .hero-glass-surface {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(16, 16, 22, 0.88) !important;
+    box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.7) !important;
+  }
+
+  .animate-aurora-drift,
+  .animate-aurora-drift-slow,
+  .animate-aurora-drift-reverse,
+  .animate-gentle-float,
+  .ambient-sheen {
+    animation: none !important;
+  }
+
+  .ambient-sheen,
+  html[data-seasonal-theme]:not([data-seasonal-theme=""]) #root::before {
+    display: none !important;
+  }
+}
+
 .liquid-glass {
   background: linear-gradient(
     145deg,

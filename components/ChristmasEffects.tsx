@@ -31,7 +31,17 @@ interface SettledFlake {
 export const ChristmasEffects: React.FC<{ hidden?: boolean }> = ({ hidden = false }) => {
   const { seasonalTheme, reducedMotion } = useBrand();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const isChristmas = resolveIsChristmas(seasonalTheme) && !hidden;
+  const [isMobile, setIsMobile] = React.useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isChristmas = resolveIsChristmas(seasonalTheme) && !hidden && !isMobile;
 
   useEffect(() => {
     if (!isChristmas || reducedMotion) {

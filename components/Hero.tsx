@@ -138,14 +138,14 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
 
   if (totalItems === 0) {
     return (
-      <div className="relative w-full h-[58vh] sm:h-[64vh] md:h-[74vh] min-h-[400px] md:min-h-[480px] bg-transparent overflow-hidden">
+      <div className="relative w-full h-[68vh] sm:h-[70vh] md:h-[74vh] min-h-[480px] md:min-h-[500px] bg-transparent overflow-hidden">
         <div className="relative w-full h-full overflow-hidden bg-white/5 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-[58vh] sm:h-[64vh] md:h-[74vh] min-h-[400px] md:min-h-[480px] bg-transparent overflow-hidden gpu-render">
+    <div className="relative w-full h-[68vh] sm:h-[70vh] md:h-[74vh] min-h-[480px] md:min-h-[500px] bg-transparent overflow-hidden gpu-render">
       <div
         className="relative w-full h-full overflow-hidden transition-all duration-1000 bg-transparent group cursor-grab active:cursor-grabbing select-none"
         style={{ touchAction: 'pan-y' }}
@@ -203,7 +203,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 12, scale: 0.95 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-auto hero-glass-surface rounded-[28px] p-6 sm:p-8 w-full max-w-xl flex flex-col items-start gap-4 lg:gap-5"
+                className="pointer-events-auto hero-glass-surface rounded-[24px] sm:rounded-[28px] p-4 sm:p-8 mt-14 md:mt-0 w-full max-w-xl flex flex-col items-start gap-2.5 sm:gap-4 lg:gap-5"
               >
                 <div className="flex items-center gap-3 liquid-glass-pill px-4 py-2 rounded-full">
                   <span
@@ -224,14 +224,14 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                   {useImageLogos ? (
                     logoPath ? (
                       <img
-                        className="max-h-28 lg:max-h-40 object-contain origin-left drop-shadow-2xl"
+                        className="max-h-16 sm:max-h-28 lg:max-h-40 object-contain origin-left drop-shadow-2xl"
                         src={tmdb.getImage(logoPath, 'original')}
                         alt={movie?.title}
                       />
                     ) : loadingLogo ? (
                       <div className="h-16 w-64 max-w-full animate-pulse rounded-2xl bg-white/10 lg:h-24 lg:w-96" />
                     ) : (
-                      <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.02] drop-shadow-2xl">
+                      <h1 className="text-3xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.02] drop-shadow-2xl">
                         {movie?.title}
                       </h1>
                     )

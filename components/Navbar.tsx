@@ -470,9 +470,9 @@ export default function Navbar({
         </div>
       </nav>
 
-      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[5000] px-4 w-full flex justify-center">
+      <div className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[5000] px-2 w-full flex justify-center">
         <div
-          className="bg-[#0A0A0A]/85 backdrop-blur-2xl border border-white/10 rounded-full flex items-center justify-center gap-1 p-2 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+          className="bg-[#0A0A0A]/95 border border-white/10 rounded-full flex items-center justify-between gap-0.5 px-2 py-1.5 max-w-[calc(100vw-16px)] overflow-x-auto no-scrollbar shadow-[0_12px_30px_rgba(0,0,0,0.65)]"
           style={{
             paddingBottom: "calc(env(safe-area-inset-bottom, 0px) / 2 + 8px)",
           }}
