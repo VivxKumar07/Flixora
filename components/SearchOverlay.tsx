@@ -18,6 +18,46 @@ interface SearchOverlayProps {
 
 import RecordRTC from 'recordrtc';
 
+const levenshtein = (a: string, b: string): number => {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  const dp = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+      prev = temp;
+    }
+  }
+  return dp[n];
+};
+
+const getFuzzyRelevance = (query: string, title: string): number => {
+  const q = query.toLowerCase().trim();
+  const t = title.toLowerCase().trim();
+  if (!q || !t) return 0;
+  if (t === q) return 100;
+  if (t.startsWith(q)) return 90;
+  if (t.includes(q)) return 80;
+
+  const fullDist = levenshtein(q, t);
+  const fullScore = Math.max(0, 75 - fullDist * 10);
+
+  const words = t.split(/[\s:,\-–—]+/).filter(Boolean);
+  let bestWordScore = 0;
+  for (const w of words) {
+    const d = levenshtein(q, w);
+    const s = Math.max(0, 72 - d * 14);
+    if (s > bestWordScore) bestWordScore = s;
+  }
+
+  return Math.max(fullScore, bestWordScore);
+};
+
 const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, onSelectMovie, onPlay, startWithVoice, onSearch }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [query, setQuery] = useState('');
@@ -328,16 +368,13 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, onSelect
       setLoading(true);
       try {
         const endpoint = filter === 'all' ? '/search/multi' : `/search/${filter === 'anime' ? 'multi' : filter}`;
-        const data = await tmdb.fetch(endpoint, { query: trimmed, include_adult: 'false' });
-        if (cancelled) return;
-        if (data && data.results) {
-          const qLower = trimmed.toLowerCase();
-          let processed = data.results
+        const mapRawResults = (rawList: any[]) => {
+          let mapped = rawList
             .filter((item: any) => item.media_type !== 'person' && item.poster_path)
             .map((item: any) => {
-              const isAnimeItem = item.genre_ids?.includes(16) && 
+              const isAnimeItem = item.genre_ids?.includes(16) &&
                 (item.original_language === 'ja' || item.origin_country?.includes('JP'));
-              
+
               const itemMediaType = item.media_type || (filter === 'all' ? (item.first_air_date ? 'tv' : 'movie') : (filter === 'anime' ? 'multi' : filter));
 
               return {
@@ -359,26 +396,69 @@ const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose, onSelect
             });
 
           if (filter === 'anime') {
-            processed = processed.filter((item: any) => item.type === 'Anime');
+            mapped = mapped.filter((item: any) => item.type === 'Anime');
           } else if (filter === 'movie') {
-            processed = processed.filter((item: any) => item.type === 'Movie');
+            mapped = mapped.filter((item: any) => item.type === 'Movie');
           } else if (filter === 'tv') {
-            processed = processed.filter((item: any) => item.type === 'TV Show');
+            mapped = mapped.filter((item: any) => item.type === 'TV Show');
+          }
+          return mapped;
+        };
+
+        const data = await tmdb.fetch(endpoint, { query: trimmed, include_adult: 'false' });
+        if (cancelled) return;
+
+        let processed = data?.results ? mapRawResults(data.results) : [];
+
+        // Fuzzy fallback if strict TMDB search returned no results (e.g. 1-2 letter typos)
+        if (processed.length === 0 && trimmed.length >= 3) {
+          const fallbackQueries = new Set<string>();
+          const words = trimmed.split(/\s+/).filter((w) => w.length >= 3);
+
+          if (words.length > 1) {
+            words.sort((a, b) => b.length - a.length);
+            fallbackQueries.add(words[0]);
+            if (words[1]) fallbackQueries.add(words[1]);
+          } else {
+            const prefixLen = Math.max(3, Math.ceil(trimmed.length * 0.6));
+            if (prefixLen < trimmed.length) fallbackQueries.add(trimmed.slice(0, prefixLen));
+            if (trimmed.length >= 4) fallbackQueries.add(trimmed.slice(0, trimmed.length - 1));
+            if (trimmed.length >= 5) fallbackQueries.add(trimmed.slice(-Math.max(4, trimmed.length - 2)));
           }
 
-          processed = processed.sort((a: any, b: any) => {
-            const aTitle = a.title.toLowerCase();
-            const bTitle = b.title.toLowerCase();
-            const aExact = aTitle === qLower ? 2 : aTitle.startsWith(qLower) ? 1 : 0;
-            const bExact = bTitle === qLower ? 2 : bTitle.startsWith(qLower) ? 1 : 0;
-            if (bExact !== aExact) return bExact - aExact;
-            const aScore = a.popularity + Math.min(a.voteCount, 5000) * 0.02;
-            const bScore = b.popularity + Math.min(b.voteCount, 5000) * 0.02;
-            return bScore - aScore;
-          });
+          const fallbackResponses = await Promise.all(
+            Array.from(fallbackQueries)
+              .slice(0, 3)
+              .map((fq) => tmdb.fetch(endpoint, { query: fq, include_adult: 'false' }).catch(() => null))
+          );
+          if (cancelled) return;
 
-          setResults(processed);
+          const seen = new Set<string>();
+          const combined: any[] = [];
+          for (const res of fallbackResponses) {
+            if (!res?.results) continue;
+            for (const item of mapRawResults(res.results)) {
+              const key = `${item.media_type}:${item.id}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                combined.push(item);
+              }
+            }
+          }
+          processed = combined;
         }
+
+        const qLower = trimmed.toLowerCase();
+        processed = processed.sort((a: any, b: any) => {
+          const aRel = getFuzzyRelevance(qLower, a.title);
+          const bRel = getFuzzyRelevance(qLower, b.title);
+          if (Math.abs(bRel - aRel) >= 5) return bRel - aRel;
+          const aScore = a.popularity + Math.min(a.voteCount, 5000) * 0.02;
+          const bScore = b.popularity + Math.min(b.voteCount, 5000) * 0.02;
+          return bScore - aScore;
+        });
+
+        setResults(processed);
       } catch (err) {
         if (!cancelled) console.error("Search error:", err);
       } finally {
