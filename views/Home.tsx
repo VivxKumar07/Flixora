@@ -7,6 +7,7 @@ import NetflixHome from '../components/NetflixHome';
 import PrimeHome from '../components/PrimeHome';
 import ContinueWatchingRow from '../components/ContinueWatchingRow';
 import BecauseYouWatchedRow from '../components/BecauseYouWatchedRow';
+import AdsterraNativeBanner from '../components/AdsterraNativeBanner';
 import { Movie, ViewType, HomeSectionId } from '../types';
 import { useBrand } from '../components/BrandContext';
 import { useAuth } from '../components/AuthContext';
@@ -785,6 +786,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
               renderOrderedHomeRows()
             )}
           </div>
+          <AdsterraNativeBanner />
         </div>
       </div>
     </div>
