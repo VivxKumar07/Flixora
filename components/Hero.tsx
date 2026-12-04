@@ -138,14 +138,14 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
 
   if (totalItems === 0) {
     return (
-      <div className="relative w-full h-[74vh] md:h-[82vh] min-h-[540px] lg:min-h-[600px] bg-transparent overflow-hidden">
+      <div className="relative w-full h-[68vh] md:h-[74vh] min-h-[460px] lg:min-h-[500px] bg-transparent overflow-hidden">
         <div className="relative w-full h-full overflow-hidden bg-white/5 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-[74vh] md:h-[82vh] min-h-[540px] lg:min-h-[600px] bg-transparent overflow-hidden gpu-render">
+    <div className="relative w-full h-[68vh] md:h-[74vh] min-h-[460px] lg:min-h-[500px] bg-transparent overflow-hidden gpu-render">
       <div
         className="relative w-full h-full overflow-hidden transition-all duration-1000 bg-transparent group cursor-grab active:cursor-grabbing select-none"
         style={{ touchAction: 'pan-y' }}
