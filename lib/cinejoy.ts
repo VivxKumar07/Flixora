@@ -20,9 +20,7 @@
 // call and returns null when it cannot obtain a verified playable URL. Callers
 // must treat a null result as "this source produced nothing" and fall back.
 
-export const CINEJOY_WING_BASE = (
-  process.env.CINEJOY_WING_BASE || "https://api2.wing.st"
-).replace(/\/+$/, "");
+export const CINEJOY_WING_BASE = "https://api2.wing.st";
 
 export type CinejoyType = "movie" | "tv";
 

@@ -15,14 +15,8 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3000;
   const isProd = process.env.NODE_ENV === "production";
 
-  const configuredOrigins = (process.env.ALLOWED_ORIGINS || "")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
-
   const allowedOrigins = new Set<string>([
     "https://flixora.antideploy.app",
-    ...configuredOrigins,
     ...(isProd
       ? []
       : [
@@ -78,7 +72,7 @@ async function startServer() {
     })
   );
 
-  const OPEN_SUBTITLES_KEY = process.env.OPENSUBTITLES_API_KEY;
+  const OPEN_SUBTITLES_KEY = "";
   const OS_API_BASE = "https://api.opensubtitles.com/api/v1";
   const OS_USER_AGENT = "Flixora/1.0 (OpenSubtitles REST API client)";
   const OS_LANGUAGE_CODES: Record<string, string> = {
@@ -114,8 +108,8 @@ async function startServer() {
 
   const getOpenSubtitlesToken = async () => {
     if (osToken && Date.now() < osTokenExpiresAt) return osToken;
-    const username = process.env.OPENSUBTITLES_USERNAME || process.env.OPENSUBTITLES_USER || "";
-    const password = process.env.OPENSUBTITLES_PASSWORD || "";
+    const username = "";
+    const password = "";
     if (!OPEN_SUBTITLES_KEY || !username || !password) return null;
 
     if (!osTokenPromise) {
@@ -204,9 +198,9 @@ async function startServer() {
     return normalized;
   };
 
-  const TMDB_API_KEY = process.env.TMDB_API_KEY;
-  const TMDB_READ_TOKEN = process.env.TMDB_READ_ACCESS_TOKEN;
-  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+  const TMDB_API_KEY = "";
+  const TMDB_READ_TOKEN = "";
+  const GEMINI_API_KEY = "";
 
   // Initialize Vyla SDK lazily (supports both ESM tsx and CJS production bundle).
   // A per-token cache lets each viewer use their own FebBox UI token without
@@ -221,7 +215,7 @@ async function startServer() {
           ({ default: VylaSDK }) =>
             new VylaSDK({
               tmdbApiKey: TMDB_API_KEY || undefined,
-              febboxUiToken: token || process.env.FEBBOX_UI_TOKEN || undefined,
+              febboxUiToken: token || undefined,
             })
         )
       );
@@ -736,7 +730,7 @@ async function startServer() {
         targetUrl = `https://api.themoviedb.org/3/${tmdbPath}?${params.toString()}`;
       } else {
         // Fallback to configured Cloudflare worker proxy if local key isn't set
-        const fallbackBase = process.env.TMDB_PROXY_URL || "https://flixora.vivxkumar07.workers.dev";
+        const fallbackBase = "https://flixora.vivxkumar07.workers.dev";
         targetUrl = `${fallbackBase.replace(/\/+$/, "")}/${tmdbPath}?${params.toString()}`;
       }
 
@@ -858,10 +852,7 @@ async function startServer() {
       if (!OPEN_SUBTITLES_KEY) {
         return res.status(503).json({ error: "OpenSubtitles is not configured. Add OPENSUBTITLES_API_KEY to the server environment." });
       }
-      const osUsername = process.env.OPENSUBTITLES_USERNAME || process.env.OPENSUBTITLES_USER || "";
-      if (!osUsername || !process.env.OPENSUBTITLES_PASSWORD) {
-        return res.status(503).json({ error: "OpenSubtitles downloads require OPENSUBTITLES_USERNAME and OPENSUBTITLES_PASSWORD in the server environment." });
-      }
+      return res.status(503).json({ error: "OpenSubtitles downloads are disabled." });
 
       const rawFileId = req.body?.file_id;
       const fileId = Number(rawFileId);
