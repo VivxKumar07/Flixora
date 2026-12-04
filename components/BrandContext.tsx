@@ -492,7 +492,20 @@ export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem('flixora-febbox-token', febboxToken);
     localStorage.setItem('flixora-home-sections', JSON.stringify(homeSections));
 
-    document.documentElement.dataset.seasonalTheme = seasonalTheme === 'Off' ? '' : seasonalTheme;
+    const now = new Date();
+    const month = now.getMonth();
+    const resolvedSeasonal =
+      seasonalTheme === 'Auto'
+        ? month === 11 || (month === 0 && now.getDate() <= 7)
+          ? 'Christmas'
+          : month === 9
+          ? 'Halloween'
+          : ''
+        : seasonalTheme === 'Off'
+        ? ''
+        : seasonalTheme;
+
+    document.documentElement.dataset.seasonalTheme = resolvedSeasonal;
     document.documentElement.classList.toggle('reduce-motion', reducedMotion);
     document.documentElement.classList.toggle('no-liquid-glass', !liquidGlassEnabled);
     document.documentElement.classList.toggle('spoiler-mode', spoilerMode);

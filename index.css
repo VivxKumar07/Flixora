@@ -183,6 +183,30 @@ html[data-seasonal-theme="Christmas"] #root::before {
     radial-gradient(65% 55% at 92% 100%, #1a8f4a 0%, transparent 72%);
 }
 
+html[data-seasonal-theme="Christmas"] .liquid-glass,
+html[data-seasonal-theme="Christmas"] .liquid-glass-pill {
+  border-top-color: rgba(224, 242, 254, 0.34);
+}
+
+@keyframes christmas-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.christmas-bulb {
+  width: 6px;
+  height: 9px;
+  border-radius: 0 0 9999px 9999px;
+  margin-top: 1px;
+  animation: christmas-twinkle 2.4s ease-in-out infinite;
+}
+
 .liquid-glass {
   background: linear-gradient(
     145deg,

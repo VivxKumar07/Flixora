@@ -12,6 +12,7 @@ import SplashScreen from "./components/SplashScreen";
 import ActionFeedback from "./components/ActionFeedback";
 import CategoryDrawer from "./components/CategoryDrawer";
 import AmbientBackground from "./components/AmbientBackground";
+import ChristmasEffects from "./components/ChristmasEffects";
 
 const lazyWithRetry = <T extends React.ComponentType<any>>(
   importer: () => Promise<{ default: T }>
@@ -546,6 +547,7 @@ const AppContent: React.FC = () => {
         currentView={currentView}
         isCategoryView={!!genreParams || !!searchParams}
       />
+      <ChristmasEffects hidden={isPlaying} />
       <AnimatePresence mode="wait">
         {loading ? (
           <SplashScreen key="splash-fixed" onComplete={handleSplashComplete} />
