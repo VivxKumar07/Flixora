@@ -8,7 +8,7 @@ import PrimeHome from '../components/PrimeHome';
 import ContinueWatchingRow from '../components/ContinueWatchingRow';
 import BecauseYouWatchedRow from '../components/BecauseYouWatchedRow';
 import AdsterraNativeBanner from '../components/AdsterraNativeBanner';
-import AdsterraBanner, { AdsterraResponsiveLeaderboard, SMARTLINK_DIRECTYP, SMARTLINK_ASIAFILM } from '../components/AdsterraBanner';
+import AdsterraBanner, { AdsterraResponsiveLeaderboard } from '../components/AdsterraBanner';
 import { Movie, ViewType, HomeSectionId } from '../types';
 import { useBrand } from '../components/BrandContext';
 import { useAuth } from '../components/AuthContext';
@@ -775,24 +775,6 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
             <AdsterraBanner adKey="684829c703fb8b39d521e58c92e96c45" width={300} height={250} />
             <AdsterraBanner adKey="f6f3d1496a245c84130905c8583f5d2c" width={160} height={300} />
             <AdsterraBanner adKey="b2fa6a816ec24d7ef7c5cbd5d5ebb3eb" width={160} height={600} className="hidden lg:flex" />
-          </div>
-          <div className="flex flex-wrap justify-center gap-3 px-4 my-3">
-            <a
-              href={SMARTLINK_DIRECTYP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-white transition"
-            >
-              Fast Mirror Server
-            </a>
-            <a
-              href={SMARTLINK_ASIAFILM}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-white transition"
-            >
-              HD Backup Stream
-            </a>
           </div>
           <div className="space-y-2 pb-4">
             {isCategoryView ? (

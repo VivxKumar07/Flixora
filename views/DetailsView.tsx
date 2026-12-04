@@ -14,7 +14,7 @@ import { useDevice } from '../hooks/useDevice';
 import { AddToListMenu } from '../components/AddToListMenu';
 import FlixoraSignature from '../components/FlixoraSignature';
 import AdsterraNativeBanner from '../components/AdsterraNativeBanner';
-import AdsterraBanner, { AdsterraResponsiveLeaderboard, SMARTLINK_DIRECTYP, SMARTLINK_ASIAFILM } from '../components/AdsterraBanner';
+import AdsterraBanner, { AdsterraResponsiveLeaderboard } from '../components/AdsterraBanner';
 
 const motion = m as any;
 
@@ -624,25 +624,6 @@ const DetailsView: React.FC<DetailsViewProps> = ({ movie: initialMovie, onClose,
           <div className="hidden sm:flex justify-center my-4">
             <AdsterraBanner adKey="7d8a0b9a5436872e3e10f0d2869118b3" width={468} height={60} />
           </div>
-          <div className="flex flex-wrap justify-center gap-3 my-4">
-            <a
-              href={SMARTLINK_DIRECTYP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-white transition"
-            >
-              Fast Mirror Server
-            </a>
-            <a
-              href={SMARTLINK_ASIAFILM}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold uppercase tracking-wider text-white transition"
-            >
-              HD Backup Stream
-            </a>
-          </div>
-
           {/* Episodes */}
           {isSeries && (
             <section id="details-episodes" className="details-section mt-14 scroll-mt-24">
