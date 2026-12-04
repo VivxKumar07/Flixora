@@ -85,7 +85,7 @@ const BecauseYouWatchedRow: React.FC<BecauseYouWatchedRowProps> = ({ movie: init
       <div className="relative min-w-0 flex-1">
         <button 
           onClick={() => uniqueHistory.length > 1 && setDropdownOpen(!dropdownOpen)}
-          className="group flex items-center gap-1 text-lg lg:text-xl font-semibold text-white outline-none focus:outline-none relative z-40 cursor-pointer max-w-full"
+          className="group flex items-center gap-1.5 text-2xl md:text-3xl font-bold tracking-tight text-white outline-none focus:outline-none relative z-40 cursor-pointer max-w-full"
         >
           <span className="underline decoration-2 underline-offset-4 decoration-white/40 transition-colors duration-300 truncate">
             {selectedMovie.title}
