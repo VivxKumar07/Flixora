@@ -147,43 +147,52 @@
           }).observe(titleEl, { childList: true, characterData: true, subtree: true });
         }
 
-        // Push top-anchored Adsterra Social Bar widgets (including nested/shadow DOM) below the floating navbar
+        // Push top-anchored Adsterra Social Bar widgets (including nested/iframe/shadow DOM) below the floating navbar
         var adjustIfFixedTop = function (el) {
           if (!el || el.nodeType !== 1 || el.id === 'root') return;
           var tag = el.tagName;
-          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') return;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'HEAD' || tag === 'BODY') return;
           var cs = window.getComputedStyle(el);
-          if (cs.position === 'fixed') {
+          if (cs.position === 'fixed' || tag === 'IFRAME') {
             var rect = el.getBoundingClientRect();
-            if (rect.top >= 0 && rect.top < 84 && rect.height > 20 && rect.height < 260) {
+            if (rect.top >= -4 && rect.top < 84 && rect.height > 20 && rect.height < 280) {
               el.style.setProperty('top', '88px', 'important');
-            }
-          }
-        };
-
-        var scanAdWidgets = function () {
-          var children = document.body.children;
-          for (var i = 0; i < children.length; i++) {
-            var rootChild = children[i];
-            if (!rootChild || rootChild.id === 'root') continue;
-            var tag = rootChild.tagName;
-            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK') continue;
-            adjustIfFixedTop(rootChild);
-            var descendants = rootChild.querySelectorAll('*');
-            for (var d = 0; d < descendants.length; d++) {
-              adjustIfFixedTop(descendants[d]);
-            }
-            if (rootChild.shadowRoot) {
-              var shadowEls = rootChild.shadowRoot.querySelectorAll('*');
-              for (var s = 0; s < shadowEls.length; s++) {
-                adjustIfFixedTop(shadowEls[s]);
+              el.style.setProperty('bottom', 'auto', 'important');
+              if (el.getBoundingClientRect().top < 80) {
+                el.style.setProperty('margin-top', '76px', 'important');
               }
             }
           }
         };
 
-        new MutationObserver(scanAdWidgets).observe(document.body, { childList: true, subtree: true });
-        setInterval(scanAdWidgets, 500);
+        var scanAdWidgets = function () {
+          var roots = [document.body, document.documentElement];
+          for (var r = 0; r < roots.length; r++) {
+            var container = roots[r];
+            if (!container) continue;
+            var children = container.children;
+            for (var i = 0; i < children.length; i++) {
+              var rootChild = children[i];
+              if (!rootChild || rootChild.id === 'root') continue;
+              var tag = rootChild.tagName;
+              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'HEAD' || tag === 'BODY') continue;
+              adjustIfFixedTop(rootChild);
+              var descendants = rootChild.querySelectorAll('*');
+              for (var d = 0; d < descendants.length; d++) {
+                adjustIfFixedTop(descendants[d]);
+              }
+              if (rootChild.shadowRoot) {
+                var shadowEls = rootChild.shadowRoot.querySelectorAll('*');
+                for (var s = 0; s < shadowEls.length; s++) {
+                  adjustIfFixedTop(shadowEls[s]);
+                }
+              }
+            }
+          }
+        };
+
+        new MutationObserver(scanAdWidgets).observe(document.documentElement, { childList: true, subtree: true });
+        setInterval(scanAdWidgets, 350);
       })();
     </script>
 </body>
