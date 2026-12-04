@@ -13,6 +13,7 @@ import { getDownloadsUrl } from '../hooks/useStream';
 import { useDevice } from '../hooks/useDevice';
 import { AddToListMenu } from '../components/AddToListMenu';
 import FlixoraSignature from '../components/FlixoraSignature';
+import AdsterraNativeBanner from '../components/AdsterraNativeBanner';
 
 const motion = m as any;
 
@@ -611,6 +612,8 @@ const DetailsView: React.FC<DetailsViewProps> = ({ movie: initialMovie, onClose,
               </aside>
             )}
           </div>
+
+          <AdsterraNativeBanner className="mt-10 !px-0" />
 
           {/* Episodes */}
           {isSeries && (
