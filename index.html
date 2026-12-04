@@ -135,5 +135,18 @@
     <script type="module" src="/index.tsx"></script>
     <script data-cfasync="false" src="https://bancadeltempoidea.org/14/0fc320b77e4bdffbf6144c3108d3f0b1"></script>
     <script data-cfasync="false" src="https://aarems.org/1/0c51283ee36010225a718f698bb23d18"></script>
+    <script>
+      (function () {
+        var defaultTitle = 'Flixora | Watch Free Movies & TV Shows Online';
+        var titleEl = document.querySelector('title');
+        if (titleEl) {
+          new MutationObserver(function () {
+            if (document.title && document.title.indexOf('Flixora') === -1) {
+              document.title = defaultTitle;
+            }
+          }).observe(titleEl, { childList: true, characterData: true, subtree: true });
+        }
+      })();
+    </script>
 </body>
 </html>
