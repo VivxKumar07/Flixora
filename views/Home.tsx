@@ -8,6 +8,7 @@ import PrimeHome from '../components/PrimeHome';
 import ContinueWatchingRow from '../components/ContinueWatchingRow';
 import BecauseYouWatchedRow from '../components/BecauseYouWatchedRow';
 import AdsterraNativeBanner from '../components/AdsterraNativeBanner';
+import AdsterraBanner160x300 from '../components/AdsterraBanner160x300';
 import { Movie, ViewType, HomeSectionId } from '../types';
 import { useBrand } from '../components/BrandContext';
 import { useAuth } from '../components/AuthContext';
@@ -787,6 +788,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
             )}
           </div>
           <AdsterraNativeBanner />
+          <AdsterraBanner160x300 />
         </div>
       </div>
     </div>

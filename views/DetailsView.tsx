@@ -14,6 +14,7 @@ import { useDevice } from '../hooks/useDevice';
 import { AddToListMenu } from '../components/AddToListMenu';
 import FlixoraSignature from '../components/FlixoraSignature';
 import AdsterraNativeBanner from '../components/AdsterraNativeBanner';
+import AdsterraBanner160x300 from '../components/AdsterraBanner160x300';
 
 const motion = m as any;
 
@@ -614,6 +615,7 @@ const DetailsView: React.FC<DetailsViewProps> = ({ movie: initialMovie, onClose,
           </div>
 
           <AdsterraNativeBanner className="mt-10 !px-0" />
+          <AdsterraBanner160x300 />
 
           {/* Episodes */}
           {isSeries && (
