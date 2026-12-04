@@ -630,7 +630,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
   return (
     <div className={`pb-2 min-h-screen bg-transparent relative`}>
       {isCategoryView ? (
-        <div className="relative pt-24 md:pt-40 px-6 md:px-16 mb-8">
+        <div className="relative pt-20 md:pt-40 px-4 md:px-16 mb-4 md:mb-8">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -654,7 +654,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
           </motion.div>
         </div>
       ) : (viewType === 'Movies' || viewType === 'TV Shows' || viewType === 'Anime') ? (
-        <div className="relative pt-20 md:pt-32 px-6 md:px-16 mb-4 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="relative pt-16 md:pt-32 px-4 md:px-16 mb-2 md:mb-4 flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-6">
           {/* Header left */}
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -771,7 +771,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
           <div className="hidden sm:flex justify-center my-2">
             <AdsterraBanner adKey="7d8a0b9a5436872e3e10f0d2869118b3" width={468} height={60} />
           </div>
-          <div className="px-4 md:px-12 my-3 flex flex-wrap items-center justify-center gap-4">
+          <div className="px-3 md:px-12 my-2 md:my-3 flex flex-wrap items-center justify-center gap-3 md:gap-4">
             <AdsterraBanner adKey="684829c703fb8b39d521e58c92e96c45" width={300} height={250} />
             <AdsterraBanner adKey="f6f3d1496a245c84130905c8583f5d2c" width={160} height={300} />
             <AdsterraBanner adKey="b2fa6a816ec24d7ef7c5cbd5d5ebb3eb" width={160} height={600} className="hidden lg:flex" />

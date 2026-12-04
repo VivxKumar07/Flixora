@@ -45,7 +45,7 @@ export const AdsterraBanner: React.FC<AdsterraBannerProps> = ({
 };
 
 export const AdsterraResponsiveLeaderboard: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <div className={`w-full flex justify-center my-4 ${className}`}>
+  <div className={`w-full flex justify-center my-2 md:my-4 ${className}`}>
     <div className="hidden md:block">
       <AdsterraBanner adKey="02c9707e97ff181d8b7484329730d258" width={728} height={90} />
     </div>

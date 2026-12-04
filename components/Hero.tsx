@@ -138,14 +138,14 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
 
   if (totalItems === 0) {
     return (
-      <div className="relative w-full h-[68vh] md:h-[74vh] min-h-[460px] lg:min-h-[500px] bg-transparent overflow-hidden">
+      <div className="relative w-full h-[58vh] sm:h-[64vh] md:h-[74vh] min-h-[400px] md:min-h-[480px] bg-transparent overflow-hidden">
         <div className="relative w-full h-full overflow-hidden bg-white/5 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-[68vh] md:h-[74vh] min-h-[460px] lg:min-h-[500px] bg-transparent overflow-hidden gpu-render">
+    <div className="relative w-full h-[58vh] sm:h-[64vh] md:h-[74vh] min-h-[400px] md:min-h-[480px] bg-transparent overflow-hidden gpu-render">
       <div
         className="relative w-full h-full overflow-hidden transition-all duration-1000 bg-transparent group cursor-grab active:cursor-grabbing select-none"
         style={{ touchAction: 'pan-y' }}
@@ -257,7 +257,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                   ))}
                 </div>
 
-                <p className="text-sm sm:text-base text-white/80 leading-relaxed line-clamp-3 lg:line-clamp-4">
+                <p className="text-xs sm:text-base text-white/80 leading-relaxed line-clamp-2 sm:line-clamp-3 lg:line-clamp-4">
                   {movie?.description}
                 </p>
 
