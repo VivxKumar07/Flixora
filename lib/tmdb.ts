@@ -1,5 +1,5 @@
 
-const PROXY_BASE = "/api/tmdb";
+const PROXY_BASE = "https://flixora.vivxkumar07.workers.dev";
 const IMAGE_BASE = "https://image.tmdb.org/t/p";
 
 // Simple in-memory cache for the current session
