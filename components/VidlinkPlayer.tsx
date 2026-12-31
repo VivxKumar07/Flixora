@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { motion as m } from 'framer-motion';
-import { X } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import { useBrand } from './BrandContext';
 const motion = m as any;
@@ -155,16 +154,6 @@ const VidlinkPlayer: React.FC<VidlinkPlayerProps> = ({
       className="fixed inset-0 z-[9000] overflow-hidden bg-black"
     >
       <div className="relative w-full h-full min-h-0 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close player"
-          className="absolute top-4 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white/90 backdrop-blur-md border border-white/15 transition hover:bg-black/80 hover:text-white focus:outline-none"
-          style={{ boxShadow: `0 0 0 1px ${config?.primary || '#F5C86B'}33` }}
-        >
-          <X className="h-5 w-5" />
-        </button>
-
         <div className="relative w-full h-full overflow-hidden">
           <iframe
             ref={iframeRef}
