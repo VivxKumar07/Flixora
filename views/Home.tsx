@@ -12,7 +12,7 @@ import { useBrand } from '../components/BrandContext';
 import { useAuth } from '../components/AuthContext';
 import { motion as m } from 'framer-motion';
 import FilterDropdown from '../components/FilterDropdown';
-import { ArrowLeft, ArrowUpRight, Sparkles, MonitorPlay, X, Search as SearchIcon, ImageOff, ChevronLeft, Dices, Zap, Trophy, Laugh, Ghost, Rocket, Heart, Clapperboard, Tv } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Sparkles, MonitorPlay, X, Search as SearchIcon, ImageOff, ChevronLeft, ChevronRight, Dices, Zap, Trophy, Laugh, Ghost, Rocket, Heart, Clapperboard, Tv } from 'lucide-react';
 import { OTT_PLATFORMS } from '../constants';
 import { tmdb } from '../lib/tmdb';
 import { useDevice } from '../hooks/useDevice';
@@ -84,39 +84,115 @@ const MOOD_CATEGORIES = [
   { label: 'Cinema Classics', kicker: 'Movies', icon: Clapperboard, gradient: 'linear-gradient(135deg, #18181b, #f59e0b)', params: { sort_by: 'vote_average.desc', 'vote_count.gte': '2000', 'primary_release_date.lte': '2005-12-31' }, endpoint: '/discover/movie' },
 ];
 
-const MoodBoard: React.FC<{ onSeeAll?: (params: Record<string, string>, label: string, endpoint?: string) => void }> = ({ onSeeAll }) => (
-  <section className="home-row home-row-mood px-4 md:px-6 py-6">
-    <div className="mb-5 flex items-end justify-between px-4 md:px-16">
-      <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/35">Find your next obsession</p>
-        <h2 className="mt-1 text-2xl md:text-3xl font-bold tracking-tight text-white">Browse by Mood</h2>
+const MoodBoard: React.FC<{ onSeeAll?: (params: Record<string, string>, label: string, endpoint?: string) => void }> = ({ onSeeAll }) => {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const updateScrollState = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateScrollState();
+    window.addEventListener('resize', updateScrollState);
+    return () => window.removeEventListener('resize', updateScrollState);
+  }, []);
+
+  const scrollByAmount = (direction: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * Math.max(el.clientWidth * 0.65, 420), behavior: 'smooth' });
+  };
+
+  return (
+    <section className="home-row home-row-mood px-4 md:px-6 py-6">
+      <div className="mb-5 flex items-end justify-between px-4 md:px-16">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-white/35">Find your next obsession</p>
+          <h2 className="mt-1 text-2xl md:text-3xl font-bold tracking-tight text-white">Browse by Mood</h2>
+        </div>
+        <div className="hidden md:flex items-center gap-3">
+          <span className="text-xs font-medium text-white/30">8 handpicked lanes</span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => scrollByAmount(-1)}
+              disabled={!canScrollLeft}
+              aria-label="Scroll moods left"
+              className="w-8 h-8 rounded-full liquid-glass-pill flex items-center justify-center text-white/80 hover:text-white disabled:opacity-25 disabled:cursor-default transition-all hover:scale-105 active:scale-95"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollByAmount(1)}
+              disabled={!canScrollRight}
+              aria-label="Scroll moods right"
+              className="w-8 h-8 rounded-full liquid-glass-pill flex items-center justify-center text-white/80 hover:text-white disabled:opacity-25 disabled:cursor-default transition-all hover:scale-105 active:scale-95"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
       </div>
-      <span className="hidden md:block text-xs font-medium text-white/30">8 handpicked lanes</span>
-    </div>
-    <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-5 -my-3 md:px-16">
-      {MOOD_CATEGORIES.map((category) => {
-        const Icon = category.icon;
-        return (
+
+      <div className="relative group/mood">
+        {canScrollLeft && (
           <button
-            key={category.label}
-            onClick={() => onSeeAll?.(category.params, category.label, category.endpoint)}
-            className="mood-tile group relative flex h-[112px] w-[190px] flex-none flex-col justify-between overflow-hidden rounded-2xl p-4 text-left md:h-[124px] md:w-[210px]"
-            style={{ backgroundImage: category.gradient }}
+            type="button"
+            onClick={() => scrollByAmount(-1)}
+            aria-label="Scroll moods left"
+            className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-pill items-center justify-center text-white/90 hover:text-white shadow-xl transition-all hover:scale-105 active:scale-95 opacity-90 hover:opacity-100"
           >
-            <div className="flex items-start justify-between">
-              <Icon size={22} className="text-white/90" />
-              <ArrowUpRight size={16} className="text-white/50 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">{category.kicker}</p>
-              <p className="mt-0.5 text-sm font-bold text-white">{category.label}</p>
-            </div>
+            <ChevronLeft size={20} />
           </button>
-        );
-      })}
-    </div>
-  </section>
-);
+        )}
+
+        <div
+          ref={scrollerRef}
+          onScroll={updateScrollState}
+          className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-5 -my-3 md:px-16 scroll-smooth"
+        >
+          {MOOD_CATEGORIES.map((category) => {
+            const Icon = category.icon;
+            return (
+              <button
+                key={category.label}
+                onClick={() => onSeeAll?.(category.params, category.label, category.endpoint)}
+                className="mood-tile group relative flex h-[112px] w-[190px] flex-none flex-col justify-between overflow-hidden rounded-2xl p-4 text-left md:h-[124px] md:w-[210px]"
+                style={{ backgroundImage: category.gradient }}
+              >
+                <div className="flex items-start justify-between">
+                  <Icon size={22} className="text-white/90" />
+                  <ArrowUpRight size={16} className="text-white/50 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/55">{category.kicker}</p>
+                  <p className="mt-0.5 text-sm font-bold text-white">{category.label}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {canScrollRight && (
+          <button
+            type="button"
+            onClick={() => scrollByAmount(1)}
+            aria-label="Scroll moods right"
+            className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full liquid-glass-pill items-center justify-center text-white/90 hover:text-white shadow-xl transition-all hover:scale-105 active:scale-95 opacity-90 hover:opacity-100"
+          >
+            <ChevronRight size={20} />
+          </button>
+        )}
+      </div>
+    </section>
+  );
+};
 
 const PROVIDERS = [
   { id: '', name: 'All Providers', logo: null },
@@ -628,7 +704,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
   return (
     <div className={`pb-2 min-h-screen bg-transparent relative`}>
       {isCategoryView ? (
-        <div className="relative pt-20 md:pt-40 px-4 md:px-16 mb-4 md:mb-8">
+        <div className="relative pt-28 md:pt-44 px-4 md:px-16 mb-4 md:mb-8">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -652,7 +728,7 @@ const Home: React.FC<HomeProps> = ({ movies, viewType = 'Home', onPlay, onSelect
           </motion.div>
         </div>
       ) : (viewType === 'Movies' || viewType === 'TV Shows' || viewType === 'Anime') ? (
-        <div className="relative pt-16 md:pt-32 px-4 md:px-16 mb-2 md:mb-4 flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-6">
+        <div className="relative pt-28 md:pt-40 px-4 md:px-16 mb-2 md:mb-6 flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-6">
           {/* Header left */}
           <motion.div 
             initial={{ opacity: 0, y: 30 }}

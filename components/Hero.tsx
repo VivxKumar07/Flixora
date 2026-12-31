@@ -61,6 +61,8 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
   const [details, setDetails] = useState<any>(null);
   const [loaded, setLoaded] = useState(false);
   const [loadedBackdrop, setLoadedBackdrop] = useState(false);
+  const [titleHeight, setTitleHeight] = useState(0);
+  const titleBoxRef = useRef<HTMLDivElement>(null);
   const isPausedRef = useRef(isPaused);
   isPausedRef.current = isPaused;
 
@@ -78,6 +80,35 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
   const itemIndex = totalItems > 0 ? wrap(0, totalItems, page[0]) : 0;
 
   const movie = heroMovies.length > 0 ? heroMovies[itemIndex] : null;
+
+  const measureTitleHeight = useCallback(() => {
+    const el = titleBoxRef.current;
+    if (!el) return;
+    setTitleHeight(el.getBoundingClientRect().height);
+  }, []);
+
+  useEffect(() => {
+    setTitleHeight(0);
+    const el = titleBoxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measureTitleHeight());
+    ro.observe(el);
+    measureTitleHeight();
+    return () => ro.disconnect();
+  }, [movie?.id, logoPath, useImageLogos, measureTitleHeight]);
+
+  // Reduce description lines ONLY for cards whose rendered title/logo is tall
+  // enough to risk pushing the card up behind the navbar.
+  const isVeryTallTitle =
+    titleHeight >= 132 || (!logoPath && !loadingLogo && (movie?.title?.length ?? 0) > 26);
+  const isTallTitle =
+    !isVeryTallTitle &&
+    (titleHeight >= 96 || (!logoPath && !loadingLogo && (movie?.title?.length ?? 0) > 16));
+  const descriptionClampClass = isVeryTallTitle
+    ? 'line-clamp-2'
+    : isTallTitle
+    ? 'line-clamp-2 lg:line-clamp-3'
+    : 'line-clamp-2 sm:line-clamp-3 lg:line-clamp-4';
 
   const paginate = useCallback((newDirection: number) => {
     setPage([page[0] + newDirection, newDirection]);
@@ -216,6 +247,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                 </div>
 
                 <div
+                  ref={titleBoxRef}
                   className="relative group cursor-pointer"
                   role="button"
                   tabIndex={0}
@@ -224,7 +256,8 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                   {useImageLogos ? (
                     logoPath ? (
                       <img
-                        className="max-h-16 sm:max-h-28 lg:max-h-40 object-contain origin-left drop-shadow-2xl"
+                        onLoad={measureTitleHeight}
+                        className="max-h-16 sm:max-h-28 lg:max-h-36 object-contain origin-left drop-shadow-2xl"
                         src={tmdb.getImage(logoPath, 'original')}
                         alt={movie?.title}
                       />
@@ -257,7 +290,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                   ))}
                 </div>
 
-                <p className="text-xs sm:text-base text-white/80 leading-relaxed line-clamp-2 sm:line-clamp-3 lg:line-clamp-4">
+                <p className={`text-xs sm:text-base text-white/80 leading-relaxed ${descriptionClampClass}`}>
                   {movie?.description}
                 </p>
 

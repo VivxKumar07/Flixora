@@ -4,7 +4,7 @@ import { Star, Play, ChevronLeft, ChevronRight, ImageOff, Plus, ArrowRight, Chec
 import { useBrand } from './BrandContext';
 import { useAuth } from './AuthContext';
 import { tmdb } from '../lib/tmdb';
-import { useTitleLogo } from '../hooks/useTitleLogo';
+import { useTitleLogoState } from '../hooks/useTitleLogo';
 
 type CardVariant = 'poster' | 'landscape' | 'ranked';
 
@@ -320,7 +320,7 @@ const MovieCard = React.memo<{ movie: Movie; onSelect: (m: Movie) => void; isMob
   const cardRef = useRef<HTMLDivElement>(null);
   const { watchlist, recentlyWatched, continueWatching, triggerWatchlistAction } = useAuth();
   const { cardDensity, cornerStyle, reducedMotion, glassSheen, showCardMeta, hideWatchedContent, useImageLogos } = useBrand();
-  const logoPath = useTitleLogo(movie.tmdb_id || movie.id, movie.type, Boolean(useImageLogos && viewed));
+  const { logoPath, loading: logoLoading } = useTitleLogoState(movie.tmdb_id || movie.id, movie.type, Boolean(useImageLogos));
 
   // Pop-in animation when card enters viewport.
   // NOTE: must be declared before the early return below so hook order stays stable.
@@ -451,11 +451,13 @@ const MovieCard = React.memo<{ movie: Movie; onSelect: (m: Movie) => void; isMob
                   <img
                     src={tmdb.getImage(logoPath, 'w300')}
                     alt={movie.title}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     draggable={false}
                     className="max-h-9 md:max-h-11 max-w-[85%] object-contain object-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] spoiler-sensitive"
                   />
+                ) : logoLoading && useImageLogos ? (
+                  <div className="h-8 md:h-9 w-36 max-w-[75%] rounded-md bg-white/10 animate-pulse" aria-hidden="true" />
                 ) : (
                   <h3 className="text-sm md:text-base font-bold text-white line-clamp-2 spoiler-sensitive">
                     {movie.title}
@@ -486,11 +488,13 @@ const MovieCard = React.memo<{ movie: Movie; onSelect: (m: Movie) => void; isMob
                     <img
                       src={tmdb.getImage(logoPath, 'w300')}
                       alt={movie.title}
-                      loading="lazy"
+                      loading="eager"
                       decoding="async"
                       draggable={false}
                       className="max-h-7 md:max-h-9 max-w-full object-contain object-left drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] spoiler-sensitive"
                     />
+                  ) : logoLoading && useImageLogos ? (
+                    <div className="h-6 md:h-7 w-28 max-w-[80%] rounded-md bg-white/10 animate-pulse" aria-hidden="true" />
                   ) : (
                     <h3 className="text-xs md:text-sm font-semibold text-white line-clamp-1 spoiler-sensitive">
                       {movie.title}

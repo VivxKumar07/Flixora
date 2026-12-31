@@ -405,30 +405,38 @@ export const tmdb = {
     let data = null;
     let success = false;
 
-    // Fetch via configured TMDB proxy (/api/tmdb or Cloudflare worker)
-    try {
-      const response = await fetch(url, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json'
-        },
-        referrerPolicy: 'strict-origin-when-cross-origin'
-      });
+    // Fetch via configured TMDB proxy (with one quick retry for transient blips)
+    let fromFallback = false;
+    for (let attempt = 0; attempt < 2 && !success; attempt++) {
+      try {
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json'
+          },
+          referrerPolicy: 'strict-origin-when-cross-origin'
+        });
 
-      if (response.ok) {
-        data = await response.json();
-        success = true;
-      } else {
-        console.warn(`TMDB Proxy Error: ${response.status} ${response.statusText}`, url);
+        if (response.ok) {
+          data = await response.json();
+          success = true;
+        } else {
+          console.warn(`TMDB Proxy Error: ${response.status} ${response.statusText}`, url);
+          if (response.status < 500 && response.status !== 429) break;
+        }
+      } catch (error) {
+        console.warn(`TMDB Proxy network error (attempt ${attempt + 1}).`, error);
       }
-    } catch (error) {
-      console.warn("TMDB Proxy network error, using offline fallback.", error);
+
+      if (!success && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 350));
+      }
     }
 
-    // Offline fallback
+    // Offline fallback (never cache mock fallback so the next load retries live data)
     if (!success || !data) {
       data = getMockFallback(endpoint, params);
-      success = true;
+      fromFallback = true;
     }
 
     if (data) {
@@ -438,11 +446,13 @@ export const tmdb = {
         data.results = seededShuffle([...data.results], dailySeed + endpoint);
       }
       
-      // Cache the result
-      fetchCache[cacheKey] = data;
-      try {
-        sessionStorage.setItem(`tmdb_cache_${cacheKey}`, JSON.stringify(data));
-      } catch (e) {}
+      // Only cache genuine live responses
+      if (!fromFallback) {
+        fetchCache[cacheKey] = data;
+        try {
+          sessionStorage.setItem(`tmdb_cache_${cacheKey}`, JSON.stringify(data));
+        } catch (e) {}
+      }
 
       return data;
     }

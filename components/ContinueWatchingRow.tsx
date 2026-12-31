@@ -4,23 +4,26 @@ import { Check, ChevronLeft, ChevronRight, ImageOff, MoreHorizontal, Pencil, Pla
 import { useAuth } from './AuthContext';
 import { useBrand } from './BrandContext';
 import { tmdb } from '../lib/tmdb';
-import { useTitleLogo } from '../hooks/useTitleLogo';
+import { useTitleLogoState } from '../hooks/useTitleLogo';
 
 const motion = m as any;
 
 const ContinueWatchingTitle: React.FC<{ item: any; enabled: boolean }> = ({ item, enabled }) => {
-  const logoPath = useTitleLogo(item.tmdb_id || item.id, item.type, enabled);
+  const { logoPath, loading } = useTitleLogoState(item.tmdb_id || item.id, item.type, enabled);
   if (logoPath) {
     return (
       <img
         src={tmdb.getImage(logoPath, 'w300')}
         alt={item.title}
-        loading="lazy"
+        loading="eager"
         decoding="async"
         draggable={false}
         className="max-h-9 md:max-h-10 max-w-[85%] object-contain object-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] spoiler-sensitive"
       />
     );
+  }
+  if (loading && enabled) {
+    return <div className="h-7 md:h-8 w-32 max-w-[75%] rounded-md bg-white/10 animate-pulse" aria-hidden="true" />;
   }
   return (
     <h3 className="text-sm md:text-base font-bold text-white line-clamp-1 spoiler-sensitive">
