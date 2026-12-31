@@ -122,17 +122,11 @@ const AppContent: React.FC = () => {
   const [urlSearchParams, setUrlSearchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(() => {
-    try {
-      return sessionStorage.getItem("flixora_splashed") !== "1";
-    } catch {
-      return false;
-    }
+    const isDirectPlay = urlSearchParams.get("play") === "1";
+    return location.pathname === "/" && !isDirectPlay;
   });
 
   const handleSplashComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem("flixora_splashed", "1");
-    } catch {}
     setLoading(false);
   }, []);
   const [currentView, setCurrentView] = useState<ViewType>(() =>
