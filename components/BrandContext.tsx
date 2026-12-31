@@ -198,7 +198,12 @@ export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return localStorage.getItem('flixora-spoiler-mode') === 'true';
   });
   const [seasonalTheme, setSeasonalTheme] = useState<SeasonalThemeType>(() => {
-    return (localStorage.getItem('flixora-seasonal-theme') as SeasonalThemeType) || 'Auto';
+    const saved = localStorage.getItem('flixora-seasonal-theme');
+    if (saved === 'Christmas') return 'NewYear2027';
+    if (saved === 'Auto' || saved === 'Off' || saved === 'Halloween' || saved === 'NewYear2027') {
+      return saved;
+    }
+    return 'Auto';
   });
   const [newEpisodeNotifications, setNewEpisodeNotifications] = useState<boolean>(() => {
     return localStorage.getItem('flixora-new-episode-notifications') !== 'false';
@@ -301,7 +306,13 @@ export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           if (settings.preferredQuality) setPreferredQuality(settings.preferredQuality);
           if (settings.seekSeconds) setSeekSeconds(settings.seekSeconds);
           if (settings.subtitleLanguage) setSubtitleLanguage(settings.subtitleLanguage);
-          if (settings.seasonalTheme) setSeasonalTheme(settings.seasonalTheme);
+          if (settings.seasonalTheme) {
+            const migratedSeasonal =
+              (settings.seasonalTheme as string) === 'Christmas'
+                ? 'NewYear2027'
+                : settings.seasonalTheme;
+            setSeasonalTheme(migratedSeasonal as SeasonalThemeType);
+          }
           if (settings.febboxToken !== undefined) setFebboxToken(settings.febboxToken);
           if (settings.homeSections?.length && !homeSectionsMigrationPending) {
             const validIds = new Set(DEFAULT_HOME_SECTIONS.map(s => s.id));
@@ -402,11 +413,14 @@ export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     root.style.setProperty('--fluid-theme', themeColor);
 
     if (effectiveTheme === 'Default' || isSpecialDevice) {
-      root.style.setProperty('--fluid-theme-btn-bg', 'white');
-      root.style.setProperty('--fluid-theme-btn-text', 'black');
-      root.style.setProperty('--fluid-theme-nav-bg', 'white');
-      root.style.setProperty('--fluid-theme-nav-text', 'black');
-      root.style.setProperty('--fluid-theme-nav-bottom-bg', 'rgba(255,255,255,0.15)');
+      root.style.setProperty('--fluid-theme-btn-bg', effectiveTheme === 'Default' ? '#F5C86B' : 'white');
+      root.style.setProperty('--fluid-theme-btn-text', '#09090B');
+      root.style.setProperty('--fluid-theme-nav-bg', effectiveTheme === 'Default' ? '#F5C86B' : 'white');
+      root.style.setProperty('--fluid-theme-nav-text', '#09090B');
+      root.style.setProperty(
+        '--fluid-theme-nav-bottom-bg',
+        effectiveTheme === 'Default' ? 'rgba(245, 200, 107, 0.22)' : 'rgba(255,255,255,0.15)'
+      );
     } else {
       root.style.setProperty('--fluid-theme-btn-bg', themeColor);
       root.style.setProperty('--fluid-theme-btn-text', 'white');
@@ -494,10 +508,12 @@ export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const now = new Date();
     const month = now.getMonth();
+    const day = now.getDate();
+    const isNewYearWindow = (month === 11 && day >= 26) || month === 0;
     const resolvedSeasonal =
       seasonalTheme === 'Auto'
-        ? month === 11 || (month === 0 && now.getDate() <= 7)
-          ? 'Christmas'
+        ? isNewYearWindow
+          ? 'NewYear2027'
           : month === 9
           ? 'Halloween'
           : ''

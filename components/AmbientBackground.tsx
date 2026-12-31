@@ -26,7 +26,7 @@ const CinematicBackground: React.FC<{ animated: boolean }> = ({ animated }) => {
 
   // Read the live theme variable rather than the brand palette. The variable
   // is updated by BrandContext for both user themes and device overrides.
-  const theme = 'var(--fluid-theme, #8B5CF6)';
+  const theme = 'var(--fluid-theme, #F5C86B)';
   const themeGlow = (percent: number) => `color-mix(in srgb, ${theme} ${percent}%, transparent)`;
   const themeLight = (percent: number) => `color-mix(in srgb, ${theme} ${percent}%, #ffffff)`;
 

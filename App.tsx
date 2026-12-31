@@ -12,7 +12,9 @@ import SplashScreen from "./components/SplashScreen";
 import ActionFeedback from "./components/ActionFeedback";
 import CategoryDrawer from "./components/CategoryDrawer";
 import AmbientBackground from "./components/AmbientBackground";
-import ChristmasEffects from "./components/ChristmasEffects";
+import NewYearEffects from "./components/NewYearEffects";
+import Hanging2027Balloons from "./components/Hanging2027Balloons";
+import NewYearPopup from "./components/NewYearPopup";
 
 const lazyWithRetry = <T extends React.ComponentType<any>>(
   importer: () => Promise<{ default: T }>
@@ -113,7 +115,7 @@ const getInitialView = (pathname: string): ViewType => {
 };
 
 const AppContent: React.FC = () => {
-  const { config } = useBrand();
+  const { config, seasonalTheme } = useBrand();
   const { user, updateProgress } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -540,14 +542,20 @@ const AppContent: React.FC = () => {
   };
 
   const showNavbar = !loading && !isPlaying;
+  const nowDate = new Date();
+  const isNewYear2027Active =
+    seasonalTheme === "NewYear2027" ||
+    (seasonalTheme === "Auto" &&
+      ((nowDate.getMonth() === 11 && nowDate.getDate() >= 26) ||
+        nowDate.getMonth() === 0));
 
   return (
-    <div className="min-h-screen bg-transparent text-white selection:bg-[var(--primary)] selection:text-white transition-all duration-1000 flex flex-col relative">
+    <div className="min-h-screen bg-transparent text-white selection:bg-[var(--primary)] selection:text-[#09090B] transition-all duration-1000 flex flex-col relative">
       <AmbientBackground
         currentView={currentView}
         isCategoryView={!!genreParams || !!searchParams}
       />
-      <ChristmasEffects hidden={isPlaying} />
+      <NewYearEffects hidden={isPlaying} />
       <AnimatePresence mode="wait">
         {loading ? (
           <SplashScreen key="splash-fixed" onComplete={handleSplashComplete} />
@@ -559,6 +567,11 @@ const AppContent: React.FC = () => {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="flex-1 flex flex-col"
           >
+            {showNavbar && isNewYear2027Active && (
+              <div className="absolute top-0 left-0 right-0 z-[2990] pointer-events-none">
+                <Hanging2027Balloons visible={!isPlaying} />
+              </div>
+            )}
             {showNavbar && (
               <Navbar
                 onNavigate={handleNavigate}
@@ -703,6 +716,7 @@ const AppContent: React.FC = () => {
       <ProfileSetupModal />
       <ProfileModal />
       <ActionFeedback />
+      <NewYearPopup ready={!loading && !isPlaying} />
     </div>
   );
 };

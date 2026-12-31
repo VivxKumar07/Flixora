@@ -218,7 +218,7 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({ isOpen, onClose, onSele
                       className="w-full bg-white/5 border border-white/5 rounded-2xl p-6 flex items-center justify-between group hover:bg-white/10 transition-all"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-[#8B5CF6]/10 rounded-xl flex items-center justify-center text-[#8B5CF6] group-hover:scale-110 transition-transform">
+                        <div className="w-12 h-12 bg-[var(--primary)]/10 rounded-xl flex items-center justify-center text-[var(--primary)] group-hover:scale-110 transition-transform">
                           <DownloadCloud size={24} />
                         </div>
                         <div className="text-left">

@@ -138,14 +138,14 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
 
   if (totalItems === 0) {
     return (
-      <div className="relative w-full h-[68vh] sm:h-[70vh] md:h-[74vh] min-h-[480px] md:min-h-[500px] bg-transparent overflow-hidden">
+      <div className="relative w-full h-[76vh] sm:h-[78vh] md:h-[80vh] min-h-[540px] md:min-h-[600px] max-h-[860px] bg-transparent overflow-hidden">
         <div className="relative w-full h-full overflow-hidden bg-white/5 animate-pulse" />
       </div>
     );
   }
 
   return (
-    <div className="relative w-full h-[68vh] sm:h-[70vh] md:h-[74vh] min-h-[480px] md:min-h-[500px] bg-transparent overflow-hidden gpu-render">
+    <div className="relative w-full h-[76vh] sm:h-[78vh] md:h-[80vh] min-h-[540px] md:min-h-[600px] max-h-[860px] bg-transparent overflow-hidden gpu-render">
       <div
         className="relative w-full h-full overflow-hidden transition-all duration-1000 bg-transparent group cursor-grab active:cursor-grabbing select-none"
         style={{ touchAction: 'pan-y' }}
@@ -194,7 +194,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
           </motion.div>
         </AnimatePresence>
 
-        <div className="absolute inset-0 flex items-end pt-24 lg:pt-28 pb-12 px-5 md:px-10 lg:pb-14 lg:px-14 z-20 pointer-events-none max-w-[1800px] mx-auto">
+        <div className="absolute inset-0 flex items-end pt-[132px] md:pt-[142px] lg:pt-[140px] pb-10 px-5 md:px-10 lg:pb-12 lg:px-14 z-20 pointer-events-none max-w-[1800px] mx-auto">
           <div className="w-full flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-8">
             <AnimatePresence mode="wait">
               <motion.div
@@ -203,7 +203,7 @@ const Hero: React.FC<HeroProps> = ({ movies, onPlay, onSelect }) => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 12, scale: 0.95 }}
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-auto hero-glass-surface rounded-[24px] sm:rounded-[28px] p-4 sm:p-8 mt-14 md:mt-0 w-full max-w-xl flex flex-col items-start gap-2.5 sm:gap-4 lg:gap-5"
+                className="pointer-events-auto hero-glass-surface rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 lg:p-8 w-full max-w-xl flex flex-col items-start gap-2.5 sm:gap-3.5 lg:gap-4"
               >
                 <div className="flex items-center gap-3 liquid-glass-pill px-4 py-2 rounded-full">
                   <span

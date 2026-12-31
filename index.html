@@ -7,23 +7,23 @@
     
     <!-- Distribution & SEO -->
     <title>Flixora | Watch Free Movies & TV Shows Online</title>
-    <meta name="description" content="Experience high-fidelity streaming with Flixora. Discover the latest movies, TV shows, and live sports in stunning quality.">
+    <meta name="description" content="Welcome to Flixora 2027. Experience high-fidelity streaming with the latest movies, TV shows, and anime in stunning quality.">
     <meta name="robots" content="index, follow">
     <meta name="google-site-verification" content="1V_V9SX-BOxXIHY4g1bRUNQ52QiCB-H5tIuOaJD-mRE" />
     <link rel="canonical" href="https://flixora.antideploy.app/">
-    <meta name="theme-color" content="#09090B">
+    <meta name="theme-color" content="#07070D">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://flixora.antideploy.app/">
     <meta property="og:title" content="Flixora | Watch Free Movies & TV Shows Online">
-    <meta property="og:description" content="High-density layouts, custom video playback, and a premium streaming experience.">
+    <meta property="og:description" content="New Year 2027 Edition — high-density layouts, custom video playback, and a premium ad-free streaming experience.">
     <meta property="og:image" content="https://i.ibb.co/S4LZS8my/flixora-preview.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:title" content="Flixora | Watch Free Movies & TV Shows Online">
-    <meta property="twitter:description" content="Experience the next generation of streaming UI.">
+    <meta property="twitter:description" content="Experience the 2027 generation of ad-free streaming UI.">
     <meta property="twitter:image" content="https://i.ibb.co/S4LZS8my/flixora-preview.png">
 
     <link rel="icon" type="image/png" href="https://i.ibb.co/5xKcXqFM/Flixora.png">
@@ -32,9 +32,9 @@
     <link rel="preconnect" href="https://image.tmdb.org">
     <style>
         :root {
-            --primary: #8B5CF6;
-            --secondary: #06B6D4;
-            --bg: #09090B;
+            --primary: #F5C86B;
+            --secondary: #8B5CF6;
+            --bg: #07070D;
             --font-main: "Inter", system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
             --radius-main: 12px;
             
@@ -133,83 +133,5 @@
 <body>
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
-    <script>
-      (function () {
-        var isNetlify = window.location.hostname.indexOf('netlify.app') !== -1;
-        var sb = document.createElement('script');
-        sb.setAttribute('data-cfasync', 'false');
-        sb.src = isNetlify
-          ? 'https://bancadeltempoidea.org/14/28b3174b13115af500fcb5612e23e0e8'
-          : 'https://bancadeltempoidea.org/14/0fc320b77e4bdffbf6144c3108d3f0b1';
-        document.body.appendChild(sb);
-
-        var pop = document.createElement('script');
-        pop.setAttribute('data-cfasync', 'false');
-        pop.src = isNetlify
-          ? 'https://aarems.org/1/246b2350261443ad726dea03ab03e7b5'
-          : 'https://aarems.org/1/0c51283ee36010225a718f698bb23d18';
-        document.body.appendChild(pop);
-      })();
-    </script>
-    <script>
-      (function () {
-        var defaultTitle = 'Flixora | Watch Free Movies & TV Shows Online';
-        var titleEl = document.querySelector('title');
-        if (titleEl) {
-          new MutationObserver(function () {
-            if (document.title && document.title.indexOf('Flixora') === -1) {
-              document.title = defaultTitle;
-            }
-          }).observe(titleEl, { childList: true, characterData: true, subtree: true });
-        }
-
-        // Push top-anchored Adsterra Social Bar widgets (including nested/iframe/shadow DOM) below the floating navbar
-        var adjustIfFixedTop = function (el) {
-          if (!el || el.nodeType !== 1 || el.id === 'root') return;
-          var tag = el.tagName;
-          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'HEAD' || tag === 'BODY') return;
-          var cs = window.getComputedStyle(el);
-          if (cs.position === 'fixed' || tag === 'IFRAME') {
-            var rect = el.getBoundingClientRect();
-            if (rect.top >= -4 && rect.top < 84 && rect.height > 20 && rect.height < 280) {
-              el.style.setProperty('top', '88px', 'important');
-              el.style.setProperty('bottom', 'auto', 'important');
-              if (el.getBoundingClientRect().top < 80) {
-                el.style.setProperty('margin-top', '76px', 'important');
-              }
-            }
-          }
-        };
-
-        var scanAdWidgets = function () {
-          var roots = [document.body, document.documentElement];
-          for (var r = 0; r < roots.length; r++) {
-            var container = roots[r];
-            if (!container) continue;
-            var children = container.children;
-            for (var i = 0; i < children.length; i++) {
-              var rootChild = children[i];
-              if (!rootChild || rootChild.id === 'root') continue;
-              var tag = rootChild.tagName;
-              if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'HEAD' || tag === 'BODY') continue;
-              adjustIfFixedTop(rootChild);
-              var descendants = rootChild.querySelectorAll('*');
-              for (var d = 0; d < descendants.length; d++) {
-                adjustIfFixedTop(descendants[d]);
-              }
-              if (rootChild.shadowRoot) {
-                var shadowEls = rootChild.shadowRoot.querySelectorAll('*');
-                for (var s = 0; s < shadowEls.length; s++) {
-                  adjustIfFixedTop(shadowEls[s]);
-                }
-              }
-            }
-          }
-        };
-
-        new MutationObserver(scanAdWidgets).observe(document.documentElement, { childList: true, subtree: true });
-        setInterval(scanAdWidgets, 350);
-      })();
-    </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 import { Movie, BrandConfig, BrandType, FluidThemeType } from './types';
 
 export const THEME_COLORS: Record<FluidThemeType, string> = {
-  Default: '#8B5CF6', // Violet
+  Default: '#F5C86B', // Champagne Gold (New Year 2027)
   Blue: '#0000ff',
   Teal: '#008080',
   Green: '#00ff00',
@@ -17,7 +17,7 @@ export const THEME_COLORS: Record<FluidThemeType, string> = {
 };
 
 export const BRAND_THEMES: Record<BrandType, BrandConfig> = {
-  Default: { primary: '#8B5CF6', bg: '#09090B', accent: '#ffffff', font: "'Inter', sans-serif", radius: '12px', buttonStyle: 'rounded-xl' },
+  Default: { primary: '#F5C86B', bg: '#07070D', accent: '#ffffff', font: "'Inter', sans-serif", radius: '12px', buttonStyle: 'rounded-xl' },
   Netflix: { primary: '#E50914', bg: '#000000', accent: '#ffffff', font: "'Inter', sans-serif", radius: '4px', buttonStyle: 'rounded-sm' },
   'Disney+': { primary: '#3a6df0', bg: '#0f1014', accent: '#f9f9f9', font: "'Inter', sans-serif", radius: '12px', buttonStyle: 'rounded-xl' },
   Prime: { primary: '#00A8E1', bg: '#00050d', accent: '#ffffff', font: "'Inter', sans-serif", radius: '4px', buttonStyle: 'rounded' },
@@ -117,7 +117,7 @@ export const PREDEFINED_AVATARS = [
 export const MOVIES: Movie[] = [];
 
 export const OTT_PLATFORMS = [
-  { id: 'Default', name: 'FLIXORA', logo: 'FLIXORA_SPECIAL', color: '#8B5CF6' },
+  { id: 'Default', name: 'FLIXORA', logo: 'FLIXORA_SPECIAL', color: '#F5C86B' },
   { id: 'Netflix', name: 'Netflix', logo: 'https://i.ibb.co/KSRPTsT/netflix.png', color: '#E50914' },
   { id: 'Disney+', name: 'JioHotstar', logo: 'https://i.ibb.co/Kxjc2C6T/jiohotstar.png', color: '#3a6df0' },
   { id: 'Prime', name: 'Prime Video', logo: 'https://i.ibb.co/HfHqgPfM/primevideo.png', color: '#00A8E1' },

@@ -72,10 +72,10 @@ const SettingsView: React.FC = () => {
           onClick={() => onChange(opt)}
           className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
             selected === opt 
-              ? 'text-white shadow-sm' 
+              ? 'shadow-sm font-bold' 
               : 'text-white/60 hover:text-white hover:bg-white/5'
           }`}
-          style={selected === opt ? { backgroundColor: 'var(--fluid-theme, #8B5CF6)', color: 'white' } : {}}
+          style={selected === opt ? { backgroundColor: 'var(--fluid-theme-btn-bg, #F5C86B)', color: 'var(--fluid-theme-btn-text, #09090B)' } : {}}
         >
           {opt}
         </button>
@@ -203,8 +203,8 @@ const SettingsView: React.FC = () => {
                       <button 
                         type="submit" 
                         disabled={isUpdatingProfile}
-                        className="px-4 py-2 rounded-lg text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-                        style={{ backgroundColor: 'var(--fluid-theme, #8B5CF6)' }}
+                        className="px-4 py-2 rounded-lg text-sm font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
+                        style={{ backgroundColor: 'var(--fluid-theme-btn-bg, #F5C86B)', color: 'var(--fluid-theme-btn-text, #09090B)' }}
                       >
                         {isUpdatingProfile ? 'Saving...' : 'Save Profile'}
                       </button>
@@ -255,8 +255,8 @@ const SettingsView: React.FC = () => {
               <p className="text-white/60 mb-6 text-center max-w-md">Sign in to save your settings, continue watching across devices, and manage your custom profile.</p>
               <button 
                 onClick={() => setAuthModalOpen(true)}
-                className="px-8 py-3 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl active:scale-95 text-white"
-                style={{ backgroundColor: 'var(--fluid-theme, #8B5CF6)' }}
+                className="px-8 py-3 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl active:scale-95"
+                style={{ backgroundColor: 'var(--fluid-theme-btn-bg, #F5C86B)', color: 'var(--fluid-theme-btn-text, #09090B)' }}
               >
                 Sign In
               </button>
@@ -479,8 +479,8 @@ const SettingsView: React.FC = () => {
                   {renderSelect<typeof seasonalTheme>(seasonalTheme, [
                     { value: 'Auto', label: 'Auto' },
                     { value: 'Off', label: 'Off' },
+                    { value: 'NewYear2027', label: 'New Year 2027' },
                     { value: 'Halloween', label: 'Halloween' },
-                    { value: 'Christmas', label: 'Christmas' },
                   ], setSeasonalTheme)}
                 </div>
 

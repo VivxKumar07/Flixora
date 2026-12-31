@@ -60,8 +60,8 @@ const ComingSoonRow: React.FC<ComingSoonRowProps> = ({ onSelect, existingMovies 
               const releaseDate = new Date(m.release_date);
               const releaseYear = parseInt(m.year);
               
-              // HEURISTIC: Accurate coming soon content usually has 0 rating and is in the current/future year (2026+)
-              const isAccurateUpcoming = m.rating === 0 && releaseYear >= 2026;
+              // HEURISTIC: Accurate coming soon content usually has 0 rating and is in the current/future year (2027+)
+              const isAccurateUpcoming = m.rating === 0 && releaseYear >= 2027;
               const isFuture = releaseDate > now;
               
               return isFuture && isAccurateUpcoming && !existingIds.has(m.id);

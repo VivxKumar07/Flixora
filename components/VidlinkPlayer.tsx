@@ -56,7 +56,7 @@ const VidlinkPlayer: React.FC<VidlinkPlayerProps> = ({
   const title = rawTitle && rawTitle !== 'Loading...' ? rawTitle : isTV ? 'TV Show' : 'Movie';
 
   const mappedQuality = useMemo(() => mapPreferredQuality(preferredQuality), [preferredQuality]);
-  const themeHex = useMemo(() => (config?.primary || '#8B5CF6').replace(/^#/, ''), [config?.primary]);
+  const themeHex = useMemo(() => (config?.primary || '#F5C86B').replace(/^#/, ''), [config?.primary]);
 
   const embedUrl = useMemo(() => {
     const basePath = isTV
@@ -160,7 +160,7 @@ const VidlinkPlayer: React.FC<VidlinkPlayerProps> = ({
           onClick={onClose}
           aria-label="Close player"
           className="absolute top-4 right-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white/90 backdrop-blur-md border border-white/15 transition hover:bg-black/80 hover:text-white focus:outline-none"
-          style={{ boxShadow: `0 0 0 1px ${config?.primary || '#8B5CF6'}33` }}
+          style={{ boxShadow: `0 0 0 1px ${config?.primary || '#F5C86B'}33` }}
         >
           <X className="h-5 w-5" />
         </button>

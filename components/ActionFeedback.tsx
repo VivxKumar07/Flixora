@@ -100,7 +100,7 @@ const ActionFeedback: React.FC = () => {
 
             {actionFeedback === 'download-coming-soon' && (
               <div className="space-y-6">
-                <div className="w-16 h-16 bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 rounded-2xl flex items-center justify-center mx-auto text-[#8B5CF6]">
+                <div className="w-16 h-16 bg-[var(--primary)]/10 border border-[var(--primary)]/20 rounded-2xl flex items-center justify-center mx-auto text-[var(--primary)]">
                   <DownloadCloud size={32} />
                 </div>
                 <div>

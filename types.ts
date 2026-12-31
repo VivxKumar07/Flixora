@@ -63,7 +63,7 @@ export type BgQualityType = 'Performance' | 'Balanced' | 'High';
 export type PreferredQualityType = 'Auto' | '2160p' | '1080p' | '720p' | '480p';
 export type SeekSecondsType = 5 | 10 | 15 | 30;
 export type SubtitleLanguageType = 'English' | 'Spanish' | 'French' | 'German' | 'Hindi' | 'Arabic' | 'Off';
-export type SeasonalThemeType = 'Auto' | 'Off' | 'Halloween' | 'Christmas';
+export type SeasonalThemeType = 'Auto' | 'Off' | 'Halloween' | 'NewYear2027';
 
 export type HomeSectionId =
   | 'continueWatching'
